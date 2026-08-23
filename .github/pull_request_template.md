@@ -8,6 +8,10 @@
 - Related issue or PR:
 - Why this change is needed:
 
+## Automation provenance
+
+<!-- If automation created this PR, name the responsible routine or tool. -->
+
 ## Verification
 
 - [ ] Tests added or updated where applicable
