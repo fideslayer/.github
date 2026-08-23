@@ -27,7 +27,7 @@ workspace membership, and authorization are enforced at the service boundary.
 
 - [fideslayer](https://github.com/fideslayer/fideslayer) — product control plane
 - [web](https://github.com/fideslayer/web) — web application
-- [registry](https://github.com/fideslayer/registry) — product API and durable product state
+- [registry](https://github.com/fideslayer/registry) — control-plane API and durable product state
 - [runtime](https://github.com/fideslayer/runtime) and [runtime-manager](https://github.com/fideslayer/runtime-manager) — agent execution and runtime lifecycle
 - [mcp-gateway](https://github.com/fideslayer/mcp-gateway) — authenticated MCP gateway
 - [auth-service](https://github.com/fideslayer/auth-service) — identity verification and authorization boundary
