@@ -19,9 +19,7 @@ workspace membership, and authorization are enforced at the service boundary.
 
 ## Explore FidesLayer
 
-- 🌐 [Open FidesLayer](https://app.fideslayer.com)
 - 📚 [Read the documentation](https://docs.fideslayer.com)
-- 🐛 [Report an issue](https://github.com/fideslayer/fideslayer/issues)
 
 ## Repositories
 
