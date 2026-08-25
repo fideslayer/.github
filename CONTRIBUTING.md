@@ -8,6 +8,7 @@ Thanks for helping improve FidesLayer.
 2. Search existing issues and pull requests before opening a new one.
 3. For larger changes, open an issue first so the scope and approach can be discussed.
 4. For security vulnerabilities, follow the shared [security reporting policy](https://github.com/fideslayer/.github/blob/main/SECURITY.md) instead of opening a public issue.
+5. Follow the shared [Code of Conduct](https://github.com/fideslayer/.github/blob/main/CODE_OF_CONDUCT.md) in all community spaces.
 
 ## Pull requests
 
