@@ -40,6 +40,7 @@ workspace membership, and authorization are enforced at the service boundary.
 - [email-management-service](https://github.com/fideslayer/email-management-service) — email-management service
 - [internal-cli](https://github.com/fideslayer/internal-cli) — local development CLI
 - [observability](https://github.com/fideslayer/observability) — shared observability assets
+- [skills](https://github.com/fideslayer/skills) — reusable agent skills and workflows
 - [assets](https://github.com/fideslayer/assets) — shared brand and product assets
 - [.github](https://github.com/fideslayer/.github) — shared community health files
 
