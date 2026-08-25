@@ -11,12 +11,14 @@ body:
     id: expected
     attributes:
       label: Expected behavior
+      description: What did you expect to happen?
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
       label: Actual behavior
+      description: What happened instead? Include exact errors when available.
     validations:
       required: true
   - type: textarea
