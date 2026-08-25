@@ -10,7 +10,7 @@
 
 ## Automation provenance
 
-<!-- If automation created this PR, name the responsible routine or tool. -->
+- Origin: <!-- If automation created this PR, name the responsible routine or tool. -->
 
 ## Verification
 
