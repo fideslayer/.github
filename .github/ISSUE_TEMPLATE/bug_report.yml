@@ -34,6 +34,13 @@ body:
     attributes:
       label: Version or commit
   - type: textarea
+    id: environment
+    attributes:
+      label: Runtime environment
+      description: Include the OS, client or browser version, deployment, and any relevant configuration that is safe to share.
+    validations:
+      required: true
+  - type: textarea
     id: context
     attributes:
       label: Additional context
