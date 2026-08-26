@@ -4,6 +4,10 @@ title: "[Feature]: "
 labels:
   - enhancement
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove secrets and personal data before submitting.
   - type: textarea
     id: problem
     attributes:
