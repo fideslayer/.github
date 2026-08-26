@@ -59,8 +59,8 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to FidesLayer maintainers through the repository's
-[Security Policy](SECURITY.md) or organization administrators. All complaints
+reported to FidesLayer maintainers through FidesLayer's shared
+[Security Policy](https://github.com/fideslayer/.github/blob/main/SECURITY.md) or organization administrators. All complaints
 will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
