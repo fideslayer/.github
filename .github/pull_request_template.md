@@ -17,6 +17,8 @@
 - [ ] Tests added or updated where applicable
 - [ ] Documentation updated where applicable
 - [ ] Verified locally or in CI
+- Commands run and results:
+- CI run URL, if applicable:
 
 ## Notes
 
