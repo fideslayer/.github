@@ -8,6 +8,14 @@ body:
     attributes:
       value: |
         Please remove secrets and personal data before submitting.
+  - type: input
+    id: repository
+    attributes:
+      label: Affected repository
+      description: Which FidesLayer repository owns the behavior?
+      placeholder: e.g. fideslayer/web
+    validations:
+      required: true
   - type: textarea
     id: expected
     attributes:
