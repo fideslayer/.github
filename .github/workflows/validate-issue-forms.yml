@@ -5,6 +5,7 @@ on:
     paths:
       - .github/ISSUE_TEMPLATE/**
       - scripts/validate_issue_forms.rb
+      - scripts/test_validate_issue_forms.rb
       - .github/workflows/validate-issue-forms.yml
   push:
     branches:
@@ -12,6 +13,7 @@ on:
     paths:
       - .github/ISSUE_TEMPLATE/**
       - scripts/validate_issue_forms.rb
+      - scripts/test_validate_issue_forms.rb
       - .github/workflows/validate-issue-forms.yml
 
 permissions:
@@ -24,3 +26,5 @@ jobs:
       - uses: actions/checkout@v5
       - name: Validate issue forms
         run: ruby scripts/validate_issue_forms.rb
+      - name: Test issue form validation
+        run: ruby scripts/test_validate_issue_forms.rb

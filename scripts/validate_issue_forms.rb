@@ -54,7 +54,7 @@ FORM_FILES.each do |path|
   abort "#{path}: must contain a YAML mapping" unless form.is_a?(Hash)
 
   %w[name description title body].each do |field|
-    errors << "missing #{field.inspect}" if form[field].nil? || form[field].to_s.empty?
+    errors << "missing #{field.inspect}" if form[field].nil? || form[field].to_s.strip.empty?
   end
   errors << "body must be an array" unless form["body"].is_a?(Array)
   if form.key?("labels")
