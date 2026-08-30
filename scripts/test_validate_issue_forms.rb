@@ -35,6 +35,7 @@ end
 CONFIG_CASES = {
   "whitespace contact link name" => ["name: FidesLayer documentation", "name: '   '", "contact_links[0].name must be a non-empty string"],
   "non-HTTPS contact link URL" => ["url: https://docs.fideslayer.com", "url: http://docs.fideslayer.com", "contact_links[0].url must be an absolute HTTPS URL"],
+  "non-string contact link about" => ["about: Read the documentation before opening a support issue.", "about: 1", "contact_links[0].about must be a non-empty string"],
 }.freeze
 
 CONFIG_CASES.each do |name, (original, replacement, expected_error)|
