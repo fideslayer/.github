@@ -30,3 +30,19 @@ CASES.each do |name, (original, replacement, expected_error)|
 
   puts "#{name}: rejected"
 end
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub("validations:\n      required: true", "validations:\n      required: \"true\"")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-boolean required validation: validator accepted a string" if status.success?
+  expected_error = "validations.required must be a boolean"
+  abort "non-boolean required validation: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-boolean required validation: rejected"

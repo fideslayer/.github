@@ -76,6 +76,15 @@ FORM_FILES.each do |path|
     id = item["id"]
     errors << "#{type || 'body'} entry is missing an id" if id.to_s.empty?
     errors << "#{id.inspect} is missing an attribute label" if item.dig("attributes", "label").to_s.empty?
+
+    if item.key?("validations")
+      validations = item["validations"]
+      errors << "#{id.inspect} validations must be a mapping" unless validations.is_a?(Hash)
+      if validations.is_a?(Hash) && validations.key?("required") && ![true, false].include?(validations["required"])
+        errors << "#{id.inspect} validations.required must be a boolean"
+      end
+    end
+
     collected_ids << id unless id.to_s.empty?
   end
 
