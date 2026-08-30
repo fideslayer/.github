@@ -3,11 +3,37 @@
 
 require "yaml"
 
-FORM_FILES = Dir[".github/ISSUE_TEMPLATE/*.{yml,yaml}"].reject do |path|
+TEMPLATE_DIRECTORY = ".github/ISSUE_TEMPLATE".freeze
+CONFIG_PATH = File.join(TEMPLATE_DIRECTORY, "config.yml").freeze
+FORM_FILES = Dir[File.join(TEMPLATE_DIRECTORY, "*.{yml,yaml}")].reject do |path|
   File.basename(path) == "config.yml"
 end.sort.freeze
 
 abort "No issue forms found." if FORM_FILES.empty?
+
+config = YAML.safe_load(File.read(CONFIG_PATH), permitted_classes: [], aliases: false)
+abort "#{CONFIG_PATH}: must contain a YAML mapping" unless config.is_a?(Hash)
+
+config_errors = []
+config_errors << "blank_issues_enabled must be a boolean" unless [true, false].include?(config["blank_issues_enabled"])
+contact_links = config["contact_links"]
+config_errors << "contact_links must be an array" unless contact_links.is_a?(Array)
+
+if contact_links.is_a?(Array)
+  contact_links.each_with_index do |link, index|
+    unless link.is_a?(Hash)
+      config_errors << "contact_links[#{index}] must be a mapping"
+      next
+    end
+
+    %w[name url about].each do |field|
+      config_errors << "contact_links[#{index}].#{field} must be a non-empty string" unless link[field].is_a?(String) && !link[field].strip.empty?
+    end
+  end
+end
+
+abort "#{CONFIG_PATH}: #{config_errors.join('; ')}" unless config_errors.empty?
+puts "#{CONFIG_PATH}: valid"
 
 FORM_FILES.each do |path|
   form = YAML.safe_load(File.read(path), permitted_classes: [], aliases: false)
