@@ -8,6 +8,7 @@ require "tmpdir"
 REPOSITORY_ROOT = File.expand_path("..", __dir__).freeze
 VALIDATOR_PATH = File.join(REPOSITORY_ROOT, "scripts", "validate_issue_forms.rb").freeze
 FORM_PATH = File.join(".github", "ISSUE_TEMPLATE", "bug_report.yml").freeze
+CONFIG_PATH = File.join(".github", "ISSUE_TEMPLATE", "config.yml").freeze
 
 CASES = {
   "whitespace form name" => ["name: Bug report", "name: '   '", "missing"],
@@ -25,6 +26,25 @@ CASES.each do |name, (original, replacement, expected_error)|
 
     output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
     abort "#{name}: validator accepted an invalid issue form" if status.success?
+    abort "#{name}: missing expected error\n#{output}" unless output.include?(expected_error)
+  end
+
+  puts "#{name}: rejected"
+end
+
+CONFIG_CASES = {
+  "whitespace contact link name" => ["name: FidesLayer documentation", "name: '   '", "contact_links[0].name must be a non-empty string"],
+  "non-HTTPS contact link URL" => ["url: https://docs.fideslayer.com", "url: http://docs.fideslayer.com", "contact_links[0].url must be an absolute HTTPS URL"],
+}.freeze
+
+CONFIG_CASES.each do |name, (original, replacement, expected_error)|
+  Dir.mktmpdir("validate-issue-forms") do |directory|
+    FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+    config_path = File.join(directory, CONFIG_PATH)
+    File.write(config_path, File.read(config_path).sub(original, replacement))
+
+    output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+    abort "#{name}: validator accepted an invalid issue template configuration" if status.success?
     abort "#{name}: missing expected error\n#{output}" unless output.include?(expected_error)
   end
 
