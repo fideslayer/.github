@@ -10,6 +10,7 @@ FORM_FILES = Dir[File.join(TEMPLATE_DIRECTORY, "*.{yml,yaml}")].reject do |path|
 end.sort.freeze
 
 abort "No issue forms found." if FORM_FILES.empty?
+abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
 
 config = YAML.safe_load(File.read(CONFIG_PATH), permitted_classes: [], aliases: false)
 abort "#{CONFIG_PATH}: must contain a YAML mapping" unless config.is_a?(Hash)
