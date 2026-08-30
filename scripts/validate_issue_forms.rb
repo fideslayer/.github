@@ -1,6 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+require "uri"
 require "yaml"
 
 TEMPLATE_DIRECTORY = ".github/ISSUE_TEMPLATE".freeze
@@ -30,6 +31,16 @@ if contact_links.is_a?(Array)
     %w[name url about].each do |field|
       config_errors << "contact_links[#{index}].#{field} must be a non-empty string" unless link[field].is_a?(String) && !link[field].strip.empty?
     end
+
+    next unless link["url"].is_a?(String) && !link["url"].strip.empty?
+
+    begin
+      url = URI.parse(link["url"])
+      valid_https_url = url.is_a?(URI::HTTPS) && !url.host.to_s.empty?
+    rescue URI::InvalidURIError
+      valid_https_url = false
+    end
+    config_errors << "contact_links[#{index}].url must be an absolute HTTPS URL" unless valid_https_url
   end
 end
 
