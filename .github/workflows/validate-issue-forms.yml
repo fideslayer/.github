@@ -1,0 +1,26 @@
+name: Validate issue forms
+
+on:
+  pull_request:
+    paths:
+      - .github/ISSUE_TEMPLATE/**
+      - scripts/validate_issue_forms.rb
+      - .github/workflows/validate-issue-forms.yml
+  push:
+    branches:
+      - main
+    paths:
+      - .github/ISSUE_TEMPLATE/**
+      - scripts/validate_issue_forms.rb
+      - .github/workflows/validate-issue-forms.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate issue forms
+        run: ruby scripts/validate_issue_forms.rb
