@@ -20,6 +20,19 @@ CASES = {
   "non-string form id" => ["id: repository", "id: 1", "entry id must be a non-empty string"],
 }.freeze
 
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("type: input", "type: unsupported"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "unsupported entry type: validator accepted an invalid issue form" if status.success?
+  expected_error = "is not a supported issue form entry type"
+  abort "unsupported entry type: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "unsupported entry type: rejected"
+
 CASES.each do |name, (original, replacement, expected_error)|
   Dir.mktmpdir("validate-issue-forms") do |directory|
     FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
