@@ -13,6 +13,7 @@ CONFIG_PATH = File.join(".github", "ISSUE_TEMPLATE", "config.yml").freeze
 CASES = {
   "whitespace form name" => ["name: Bug report", "name: '   '", "missing"],
   "whitespace form description" => ["description: Report a reproducible problem", "description: '   '", "missing"],
+  "non-string form description" => ["description: Report a reproducible problem", "description: 1", "missing"],
   "whitespace form title" => ['title: "[Bug]: "', "title: '   '", "missing"],
   "whitespace form label" => ["  - bug", "  - '   '", "labels must contain only non-empty strings"],
   "non-string form label" => ["  - bug", "  - 1", "labels must contain only non-empty strings"],
