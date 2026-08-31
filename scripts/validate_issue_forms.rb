@@ -81,7 +81,11 @@ FORM_FILES.each do |path|
 
     type = item["type"]
     errors << "#{type.inspect} is not a supported issue form entry type" unless FORM_TYPES.include?(type)
-    next if type == "markdown"
+    if type == "markdown"
+      value = item.dig("attributes", "value")
+      errors << "markdown entry value must be a non-empty string" unless value.is_a?(String) && !value.strip.empty?
+      next
+    end
 
     id = item["id"]
     errors << "#{type || 'body'} entry id must be a non-empty string" unless id.is_a?(String) && !id.strip.empty?
