@@ -17,6 +17,7 @@ CASES = {
   "whitespace form title" => ['title: "[Bug]: "', "title: '   '", "missing"],
   "whitespace form label" => ["  - bug", "  - '   '", "labels must contain only non-empty strings"],
   "non-string form label" => ["  - bug", "  - 1", "labels must contain only non-empty strings"],
+  "non-string form id" => ["id: repository", "id: 1", "entry id must be a non-empty string"],
 }.freeze
 
 CASES.each do |name, (original, replacement, expected_error)|

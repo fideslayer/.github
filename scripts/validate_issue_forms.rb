@@ -75,7 +75,7 @@ FORM_FILES.each do |path|
     next if type == "markdown"
 
     id = item["id"]
-    errors << "#{type || 'body'} entry is missing an id" if id.to_s.empty?
+    errors << "#{type || 'body'} entry id must be a non-empty string" unless id.is_a?(String) && !id.strip.empty?
     errors << "#{id.inspect} is missing an attribute label" if item.dig("attributes", "label").to_s.empty?
 
     if item.key?("validations")
@@ -86,7 +86,7 @@ FORM_FILES.each do |path|
       end
     end
 
-    collected_ids << id unless id.to_s.empty?
+    collected_ids << id if id.is_a?(String) && !id.strip.empty?
   end
 
   id_counts = ids.each_with_object(Hash.new(0)) { |id, counts| counts[id] += 1 }
