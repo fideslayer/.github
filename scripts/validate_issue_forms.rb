@@ -13,7 +13,14 @@ end.sort.freeze
 abort "No issue forms found." if FORM_FILES.empty?
 abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
 
-config = YAML.safe_load(File.read(CONFIG_PATH), permitted_classes: [], aliases: false)
+
+def load_yaml(path)
+  YAML.safe_load(File.read(path), permitted_classes: [], aliases: false)
+rescue Psych::Exception => error
+  abort "#{path}: invalid YAML: #{error.message}"
+end
+
+config = load_yaml(CONFIG_PATH)
 abort "#{CONFIG_PATH}: must contain a YAML mapping" unless config.is_a?(Hash)
 
 config_errors = []
@@ -48,7 +55,7 @@ abort "#{CONFIG_PATH}: #{config_errors.join('; ')}" unless config_errors.empty?
 puts "#{CONFIG_PATH}: valid"
 
 FORM_FILES.each do |path|
-  form = YAML.safe_load(File.read(path), permitted_classes: [], aliases: false)
+  form = load_yaml(path)
   errors = []
 
   abort "#{path}: must contain a YAML mapping" unless form.is_a?(Hash)

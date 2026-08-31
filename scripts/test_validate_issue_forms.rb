@@ -69,3 +69,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "non-boolean required validation: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "blank_issues_enabled: false\ncontact_links: &links\n  - name: Docs\n    url: https://docs.fideslayer.com\n    about: Docs\nextra: *links\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "YAML alias: validator accepted an invalid issue template configuration" if status.success?
+  expected_error = "config.yml: invalid YAML: Unknown alias: links"
+  abort "YAML alias: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "YAML alias: rejected"
