@@ -33,6 +33,22 @@ end
 
 puts "unsupported entry type: rejected"
 
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub("value: |\n        Please remove secrets and personal data before submitting.", "value: \"\"")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "blank markdown value: validator accepted an invalid issue form" if status.success?
+  expected_error = "markdown entry value must be a non-empty string"
+  abort "blank markdown value: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "blank markdown value: rejected"
+
 CASES.each do |name, (original, replacement, expected_error)|
   Dir.mktmpdir("validate-issue-forms") do |directory|
     FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
