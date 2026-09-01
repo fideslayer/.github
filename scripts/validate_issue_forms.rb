@@ -89,6 +89,9 @@ FORM_FILES.each do |path|
 
     id = item["id"]
     errors << "#{type || 'body'} entry id must be a non-empty string" unless id.is_a?(String) && !id.strip.empty?
+    if id.is_a?(String) && !id.strip.empty? && !/\A[A-Za-z0-9_-]+\z/.match?(id)
+      errors << "#{id.inspect} entry id must contain only alphanumeric characters, hyphens, or underscores"
+    end
     errors << "#{id.inspect} is missing an attribute label" if item.dig("attributes", "label").to_s.empty?
 
     if item.key?("validations")

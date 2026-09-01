@@ -127,3 +127,16 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "duplicate form ids: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("id: repository", "id: first name"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "invalid form id: validator accepted spaces in an issue form id" if status.success?
+  expected_error = "entry id must contain only alphanumeric characters, hyphens, or underscores"
+  abort "invalid form id: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "invalid form id: rejected"
