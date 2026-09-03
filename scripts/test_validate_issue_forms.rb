@@ -449,3 +449,16 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "assignee array: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  feature_form_path = File.join(directory, ".github", "ISSUE_TEMPLATE", "feature_request.yml")
+  File.write(feature_form_path, File.read(feature_form_path).sub("name: Feature request", "name: Bug report"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "duplicate form names: validator accepted ambiguous issue form names" if status.success?
+  expected_error = "contains duplicate names: Bug report"
+  abort "duplicate form names: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "duplicate form names: rejected"
