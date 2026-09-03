@@ -142,6 +142,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
     form_path,
     File.read(form_path).sub(
       "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n      default: -1"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "negative dropdown default: validator accepted an invalid default index" if status.success?
+  expected_error = "dropdown default must be an index of an option"
+  abort "negative dropdown default: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "negative dropdown default: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
       "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n      default: 0"
     )
   )
