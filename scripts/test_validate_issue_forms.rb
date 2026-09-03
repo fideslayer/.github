@@ -37,6 +37,19 @@ puts "unsupported entry type: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("type: input", "type: [input"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "invalid form YAML: validator accepted malformed YAML" if status.success?
+  expected_error = "bug_report.yml: invalid YAML:"
+  abort "invalid form YAML: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "invalid form YAML: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
     File.read(form_path).sub("value: |\n        Please remove secrets and personal data before submitting.", "value: \"\"")
