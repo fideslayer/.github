@@ -117,8 +117,11 @@ FORM_FILES.each do |path|
 
     if type == "checkboxes"
       options = item.dig("attributes", "options")
-      valid_options = options.is_a?(Array) && options.any? && options.all? { |option| option.is_a?(Hash) && option["label"].is_a?(String) && !option["label"].strip.empty? }
-      errors << "#{id.inspect} checkbox options must be a non-empty array of mappings with non-empty labels" unless valid_options
+      option_labels = options.select { |option| option.is_a?(Hash) }.map { |option| option["label"] } if options.is_a?(Array)
+      valid_options = options.is_a?(Array) && options.any? &&
+        options.all? { |option| option.is_a?(Hash) && option["label"].is_a?(String) && !option["label"].strip.empty? } &&
+        option_labels.uniq.length == option_labels.length
+      errors << "#{id.inspect} checkbox options must be a non-empty array of mappings with distinct non-empty labels" unless valid_options
     end
 
     if item.key?("validations")
