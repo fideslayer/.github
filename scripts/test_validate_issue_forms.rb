@@ -315,6 +315,22 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   config_path = File.join(directory, CONFIG_PATH)
   File.write(
     config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Documentation\n    url: https://docs.fideslayer.com\n    about: Read the docs.\n  - name: Documentation\n    url: https://github.com/fideslayer/.github/blob/main/SUPPORT.md\n    about: Read the support guidance.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "duplicate contact link name: validator accepted ambiguous routing" if status.success?
+  expected_error = "contact_links contains duplicate names: Documentation"
+  abort "duplicate contact link name: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "duplicate contact link name: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
     "blank_issues_enabled: false\ncontact_links:\n  - name: Documentation\n    url: https://docs.fideslayer.com\n    about: First link.\n  - name: Duplicate documentation\n    url: HTTPS://docs.fideslayer.com\n    about: Same destination with a case-variant scheme.\n"
   )
 
