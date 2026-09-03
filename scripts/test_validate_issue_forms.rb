@@ -84,6 +84,38 @@ end
 
 puts "blank markdown value: rejected"
 
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("type: textarea\n    id: expected", "type: dropdown\n    id: expected"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "dropdown options: validator accepted a dropdown without choices" if status.success?
+  expected_error = "dropdown options must be a non-empty array of distinct non-empty strings"
+  abort "dropdown options: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "dropdown options: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n        - stable"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "duplicate dropdown options: validator accepted duplicate choices" if status.success?
+  expected_error = "dropdown options must be a non-empty array of distinct non-empty strings"
+  abort "duplicate dropdown options: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "duplicate dropdown options: rejected"
+
 CASES.each do |name, (original, replacement, expected_error)|
   Dir.mktmpdir("validate-issue-forms") do |directory|
     FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
