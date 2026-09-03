@@ -438,3 +438,14 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "comma-delimited assignees: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nassignees:\n  - octocat\n  - hubot"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "assignee array: validator rejected a valid issue form\n#{output}" unless status.success?
+end
+
+puts "assignee array: accepted"
