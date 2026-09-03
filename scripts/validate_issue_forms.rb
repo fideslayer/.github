@@ -115,6 +115,12 @@ FORM_FILES.each do |path|
       errors << "#{id.inspect} dropdown options must be a non-empty array of distinct non-empty strings" unless valid_options
     end
 
+    if type == "checkboxes"
+      options = item.dig("attributes", "options")
+      valid_options = options.is_a?(Array) && options.any? && options.all? { |option| option.is_a?(Hash) && option["label"].is_a?(String) && !option["label"].strip.empty? }
+      errors << "#{id.inspect} checkbox options must be a non-empty array of mappings with non-empty labels" unless valid_options
+    end
+
     if item.key?("validations")
       validations = item["validations"]
       errors << "#{id.inspect} validations must be a mapping" unless validations.is_a?(Hash)
