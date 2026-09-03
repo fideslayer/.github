@@ -120,9 +120,16 @@ FORM_FILES.each do |path|
     errors << "#{id.inspect} is missing an attribute label" unless label.is_a?(String) && !label.strip.empty?
 
     if type == "dropdown"
-      options = item.dig("attributes", "options")
+      attributes = item["attributes"]
+      options = attributes.is_a?(Hash) ? attributes["options"] : nil
       valid_options = options.is_a?(Array) && options.any? && options.all? { |option| option.is_a?(String) && !option.strip.empty? } && options.uniq.length == options.length
       errors << "#{id.inspect} dropdown options must be a non-empty array of distinct non-empty strings" unless valid_options
+
+      if attributes.is_a?(Hash) && attributes.key?("default")
+        default = attributes["default"]
+        valid_default = default.is_a?(Integer) && default >= 0 && options.is_a?(Array) && default < options.length
+        errors << "#{id.inspect} dropdown default must be an index of an option" unless valid_default
+      end
     end
 
     if type == "checkboxes"

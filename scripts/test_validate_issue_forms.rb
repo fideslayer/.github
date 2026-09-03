@@ -119,6 +119,42 @@ puts "duplicate dropdown options: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n      default: 1"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "out-of-range dropdown default: validator accepted an invalid default index" if status.success?
+  expected_error = "dropdown default must be an index of an option"
+  abort "out-of-range dropdown default: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "out-of-range dropdown default: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n      default: 0"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "in-range dropdown default: validator rejected a valid default index\n#{output}" unless status.success?
+end
+
+puts "in-range dropdown default: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("type: textarea\n    id: expected", "type: checkboxes\n    id: expected"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
