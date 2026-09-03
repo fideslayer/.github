@@ -103,6 +103,19 @@ end
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(config_path, "blank_issues_enabled: false\ncontact_links: documentation\n")
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-array contact links: validator accepted an invalid issue template configuration" if status.success?
+  expected_error = "contact_links must be an array"
+  abort "non-array contact links: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-array contact links: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
