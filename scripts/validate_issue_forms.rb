@@ -36,6 +36,7 @@ config_errors = []
 config_errors << "blank_issues_enabled must be a boolean" unless [true, false].include?(config["blank_issues_enabled"])
 contact_links = config["contact_links"]
 config_errors << "contact_links must be an array" unless contact_links.is_a?(Array)
+contact_link_urls = []
 
 if contact_links.is_a?(Array)
   contact_links.each_with_index do |link, index|
@@ -57,7 +58,16 @@ if contact_links.is_a?(Array)
       valid_https_url = false
     end
     config_errors << "contact_links[#{index}].url must be an absolute HTTPS URL" unless valid_https_url
+    contact_link_urls << link["url"] if valid_https_url
   end
+end
+
+contact_link_url_counts = contact_link_urls.each_with_object(Hash.new(0)) do |url, counts|
+  counts[url] += 1
+end
+duplicate_contact_link_urls = contact_link_url_counts.select { |_, count| count > 1 }.keys
+unless duplicate_contact_link_urls.empty?
+  config_errors << "contact_links contains duplicate URLs: #{duplicate_contact_link_urls.join(', ')}"
 end
 
 abort "#{CONFIG_PATH}: #{config_errors.join('; ')}" unless config_errors.empty?

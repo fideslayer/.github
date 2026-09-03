@@ -228,6 +228,22 @@ puts "non-mapping contact link: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Documentation\n    url: https://docs.fideslayer.com\n    about: Read the docs.\n  - name: Duplicate documentation\n    url: https://docs.fideslayer.com\n    about: This must be rejected.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "duplicate contact link URL: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com"
+  abort "duplicate contact link URL: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "duplicate contact link URL: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
