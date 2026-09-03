@@ -21,7 +21,10 @@ abort "#{CONFIG_PATH}: missing required issue template configuration" unless Fil
 
 
 def load_yaml(path)
-  YAML.safe_load(File.read(path), permitted_classes: [], aliases: false)
+  contents = File.read(path)
+  abort "#{path}: must contain exactly one YAML document" unless YAML.parse_stream(contents).children.one?
+
+  YAML.safe_load(contents, permitted_classes: [], aliases: false)
 rescue Psych::Exception => error
   abort "#{path}: invalid YAML: #{error.message}"
 end
