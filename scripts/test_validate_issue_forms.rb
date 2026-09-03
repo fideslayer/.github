@@ -116,6 +116,36 @@ end
 
 puts "duplicate dropdown options: rejected"
 
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("type: textarea\n    id: expected", "type: checkboxes\n    id: expected"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "checkbox options: validator accepted checkboxes without choices" if status.success?
+  expected_error = "checkbox options must be a non-empty array of mappings with non-empty labels"
+  abort "checkbox options: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "checkbox options: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: checkboxes\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - label: I have checked the expected behavior"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "checkbox options: validator rejected valid choices\n#{output}" unless status.success?
+end
+
+puts "checkbox options: accepted"
+
 CASES.each do |name, (original, replacement, expected_error)|
   Dir.mktmpdir("validate-issue-forms") do |directory|
     FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
