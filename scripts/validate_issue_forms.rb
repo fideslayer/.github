@@ -86,6 +86,7 @@ end
 abort "#{CONFIG_PATH}: #{config_errors.join('; ')}" unless config_errors.empty?
 puts "#{CONFIG_PATH}: valid"
 
+form_names = []
 FORM_FILES.each do |path|
   form = load_yaml(path)
   errors = []
@@ -94,6 +95,10 @@ FORM_FILES.each do |path|
 
   %w[name description title].each do |field|
     errors << "missing #{field.inspect}" unless form[field].is_a?(String) && !form[field].strip.empty?
+  end
+  if form["name"].is_a?(String) && !form["name"].strip.empty?
+    errors << "contains duplicate names: #{form["name"]}" if form_names.include?(form["name"])
+    form_names << form["name"]
   end
   errors << 'missing "body"' if form["body"].nil? || form["body"].to_s.strip.empty?
   errors << "body must be an array" unless form["body"].is_a?(Array)
