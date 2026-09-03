@@ -4,7 +4,12 @@
 require "uri"
 require "yaml"
 
-TEMPLATE_DIRECTORY = ".github/ISSUE_TEMPLATE".freeze
+repository_root = if File.directory?(File.join(Dir.pwd, ".github", "ISSUE_TEMPLATE"))
+                    Dir.pwd
+                  else
+                    File.expand_path("..", __dir__)
+                  end
+TEMPLATE_DIRECTORY = File.join(repository_root, ".github", "ISSUE_TEMPLATE").freeze
 CONFIG_PATH = File.join(TEMPLATE_DIRECTORY, "config.yml").freeze
 FORM_FILES = Dir[File.join(TEMPLATE_DIRECTORY, "*.{yml,yaml}")].reject do |path|
   File.basename(path) == "config.yml"

@@ -37,6 +37,11 @@ end
 
 puts "unsupported entry type: rejected"
 
+output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: File.join(REPOSITORY_ROOT, "scripts"))
+abort "working-directory independence: validator rejected valid issue forms\n#{output}" unless status.success?
+
+puts "working-directory independence: accepted"
+
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
