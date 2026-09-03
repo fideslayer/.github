@@ -19,6 +19,7 @@ CASES = {
   "non-string form label" => ["  - bug", "  - 1", "labels must contain only non-empty strings"],
   "non-string form id" => ["id: repository", "id: 1", "entry id must be a non-empty string"],
   "whitespace attribute label" => ["label: Affected repository", "label: '   '", "is missing an attribute label"],
+  "non-string form assignees" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: 1", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
 }.freeze
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
@@ -155,3 +156,14 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "invalid form id: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: octocat"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "comma-delimited assignees: validator rejected a valid issue form\n#{output}" unless status.success?
+end
+
+puts "comma-delimited assignees: accepted"
