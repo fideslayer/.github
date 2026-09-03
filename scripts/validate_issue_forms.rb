@@ -72,6 +72,12 @@ FORM_FILES.each do |path|
       errors << "labels must contain only non-empty strings"
     end
   end
+  if form.key?("assignees")
+    assignees = form["assignees"]
+    valid_assignees = assignees.is_a?(String) && !assignees.strip.empty?
+    valid_assignees ||= assignees.is_a?(Array) && assignees.all? { |assignee| assignee.is_a?(String) && !assignee.strip.empty? }
+    errors << "assignees must be an array of non-empty strings or a non-empty comma-delimited string" unless valid_assignees
+  end
 
   ids = form.fetch("body", []).each_with_object([]) do |item, collected_ids|
     unless item.is_a?(Hash)
