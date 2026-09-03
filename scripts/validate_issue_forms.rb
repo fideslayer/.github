@@ -58,7 +58,7 @@ if contact_links.is_a?(Array)
       valid_https_url = false
     end
     config_errors << "contact_links[#{index}].url must be an absolute HTTPS URL" unless valid_https_url
-    contact_link_urls << link["url"] if valid_https_url
+    contact_link_urls << url.normalize.to_s if valid_https_url
   end
 end
 
