@@ -57,6 +57,19 @@ puts "invalid form YAML: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(config_path, "#{File.read(config_path)}---\nblank_issues_enabled: false\ncontact_links: []\n")
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "multiple YAML documents: validator accepted an invalid issue template configuration" if status.success?
+  expected_error = "config.yml: must contain exactly one YAML document"
+  abort "multiple YAML documents: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "multiple YAML documents: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
