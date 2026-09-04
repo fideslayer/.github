@@ -672,3 +672,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "non-array form labels: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    "name: Bug report\ndescription: Report a reproducible problem\ntitle: \"[Bug]: \"\nbody: []\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "empty form body: validator accepted an issue form without entries" if status.success?
+  expected_error = "body must be a non-empty array"
+  abort "empty form body: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "empty form body: rejected"
