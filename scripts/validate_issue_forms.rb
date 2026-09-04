@@ -20,9 +20,25 @@ abort "No issue forms found." if FORM_FILES.empty?
 abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
 
 
+def duplicate_mapping_keys(node)
+  duplicates = []
+  if node.is_a?(Psych::Nodes::Mapping)
+    keys = node.children.each_slice(2).select { |key, _value| key.is_a?(Psych::Nodes::Scalar) }.map(&:first).map(&:value)
+    duplicates.concat(keys.group_by(&:itself).map { |key, occurrences| key if occurrences.length > 1 }.compact)
+  end
+
+  node.children.each { |child| duplicates.concat(duplicate_mapping_keys(child)) } if node.respond_to?(:children) && node.children
+  duplicates
+end
+
+
 def load_yaml(path)
   contents = File.read(path)
-  abort "#{path}: must contain exactly one YAML document" unless YAML.parse_stream(contents).children.one?
+  documents = YAML.parse_stream(contents).children
+  abort "#{path}: must contain exactly one YAML document" unless documents.one?
+
+  duplicate_keys = duplicate_mapping_keys(documents.first.root)
+  abort "#{path}: contains duplicate YAML mapping keys: #{duplicate_keys.join(', ')}" unless duplicate_keys.empty?
 
   YAML.safe_load(contents, permitted_classes: [], aliases: false)
 rescue Psych::Exception => error

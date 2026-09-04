@@ -70,6 +70,19 @@ puts "multiple YAML documents: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(config_path, File.read(config_path).sub("blank_issues_enabled: false", "blank_issues_enabled: false\nblank_issues_enabled: true"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "duplicate YAML mapping key: validator accepted an ambiguous issue template configuration" if status.success?
+  expected_error = "contains duplicate YAML mapping keys: blank_issues_enabled"
+  abort "duplicate YAML mapping key: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "duplicate YAML mapping key: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
