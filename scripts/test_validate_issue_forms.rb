@@ -81,6 +81,19 @@ puts "multiple YAML documents: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, "#{File.read(form_path)}---\nname: Duplicate document\n")
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "multiple form YAML documents: validator accepted an invalid issue form" if status.success?
+  expected_error = "bug_report.yml: must contain exactly one YAML document"
+  abort "multiple form YAML documents: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "multiple form YAML documents: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   config_path = File.join(directory, CONFIG_PATH)
   File.write(config_path, File.read(config_path).sub("blank_issues_enabled: false", "blank_issues_enabled: false\nblank_issues_enabled: true"))
 
