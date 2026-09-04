@@ -120,8 +120,13 @@ FORM_FILES.each do |path|
   errors << "body must be an array" unless form["body"].is_a?(Array)
   if form.key?("labels")
     errors << "labels must be an array" unless form["labels"].is_a?(Array)
-    if form["labels"].is_a?(Array) && form["labels"].any? { |label| !label.is_a?(String) || label.strip.empty? }
-      errors << "labels must contain only non-empty strings"
+    if form["labels"].is_a?(Array)
+      labels = form["labels"]
+      if labels.any? { |label| !label.is_a?(String) || label.strip.empty? }
+        errors << "labels must contain only non-empty strings"
+      elsif labels.map { |label| label.strip.downcase }.uniq.length != labels.length
+        errors << "labels must contain distinct non-empty strings"
+      end
     end
   end
   if form.key?("assignees")
