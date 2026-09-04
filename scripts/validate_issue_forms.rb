@@ -140,7 +140,9 @@ FORM_FILES.each do |path|
     if type == "dropdown"
       attributes = item["attributes"]
       options = attributes.is_a?(Hash) ? attributes["options"] : nil
-      valid_options = options.is_a?(Array) && options.any? && options.all? { |option| option.is_a?(String) && !option.strip.empty? } && options.uniq.length == options.length
+      valid_options = options.is_a?(Array) && options.any? &&
+        options.all? { |option| option.is_a?(String) && !option.strip.empty? } &&
+        options.map { |option| option.strip.downcase }.uniq.length == options.length
       errors << "#{id.inspect} dropdown options must be a non-empty array of distinct non-empty strings" unless valid_options
 
       if attributes.is_a?(Hash) && attributes.key?("default")
