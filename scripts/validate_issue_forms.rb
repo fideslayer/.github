@@ -112,6 +112,7 @@ FORM_FILES.each do |path|
     errors << "missing #{field.inspect}" unless form[field].is_a?(String) && !form[field].strip.empty?
   end
   if form["name"].is_a?(String) && !form["name"].strip.empty?
+    errors << "name must be more than 3 characters" unless form["name"].strip.length > 3
     duplicate_name = form_names.find { |name| name.strip.casecmp?(form["name"].strip) }
     errors << "contains duplicate names: #{duplicate_name}" if duplicate_name
     form_names << form["name"]
