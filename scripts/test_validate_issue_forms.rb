@@ -10,6 +10,42 @@ VALIDATOR_PATH = File.join(REPOSITORY_ROOT, "scripts", "validate_issue_forms.rb"
 FORM_PATH = File.join(".github", "ISSUE_TEMPLATE", "bug_report.yml").freeze
 CONFIG_PATH = File.join(".github", "ISSUE_TEMPLATE", "config.yml").freeze
 
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: checkboxes\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - label: I have checked the expected behavior\n          required: \"true\""
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-boolean checkbox required option: validator accepted an invalid requirement" if status.success?
+  expected_error = "checkbox option required must be a boolean"
+  abort "non-boolean checkbox required option: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-boolean checkbox required option: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: checkboxes\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - label: I have checked the expected behavior\n          required: false"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "optional checkbox required option: validator rejected a boolean false value\n#{output}" unless status.success?
+end
+
+puts "optional checkbox required option: accepted"
+
 CASES = {
   "whitespace form name" => ["name: Bug report", "name: '   '", "missing"],
   "whitespace form description" => ["description: Report a reproducible problem", "description: '   '", "missing"],
