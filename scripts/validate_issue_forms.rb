@@ -96,7 +96,8 @@ FORM_FILES.each do |path|
     errors << "missing #{field.inspect}" unless form[field].is_a?(String) && !form[field].strip.empty?
   end
   if form["name"].is_a?(String) && !form["name"].strip.empty?
-    errors << "contains duplicate names: #{form["name"]}" if form_names.include?(form["name"])
+    duplicate_name = form_names.find { |name| name.strip.casecmp?(form["name"].strip) }
+    errors << "contains duplicate names: #{duplicate_name}" if duplicate_name
     form_names << form["name"]
   end
   errors << 'missing "body"' if form["body"].nil? || form["body"].to_s.strip.empty?
