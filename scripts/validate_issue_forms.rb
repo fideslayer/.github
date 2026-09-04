@@ -117,8 +117,7 @@ FORM_FILES.each do |path|
     errors << "contains duplicate names: #{duplicate_name}" if duplicate_name
     form_names << form["name"]
   end
-  errors << 'missing "body"' if form["body"].nil? || form["body"].to_s.strip.empty?
-  errors << "body must be an array" unless form["body"].is_a?(Array)
+  errors << "body must be a non-empty array" unless form["body"].is_a?(Array) && form["body"].any?
   if form.key?("labels")
     errors << "labels must be an array" unless form["labels"].is_a?(Array)
     if form["labels"].is_a?(Array)
