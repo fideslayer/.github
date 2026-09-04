@@ -14,7 +14,7 @@ CONFIG_PATH = File.join(TEMPLATE_DIRECTORY, "config.yml").freeze
 FORM_FILES = Dir[File.join(TEMPLATE_DIRECTORY, "*.{yml,yaml}")].reject do |path|
   File.basename(path) == "config.yml"
 end.sort.freeze
-FORM_TYPES = %w[checkboxes dropdown input markdown textarea].freeze
+FORM_TYPES = %w[checkboxes dropdown input markdown textarea upload].freeze
 
 abort "No issue forms found." if FORM_FILES.empty?
 abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
