@@ -634,6 +634,19 @@ puts "case-variant duplicate form names: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("name: Bug report", "name: Bug"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "short form name: validator accepted a form name with three characters" if status.success?
+  expected_error = "name must be more than 3 characters"
+  abort "short form name: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "short form name: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("labels:\n  - bug", "labels: bug"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
