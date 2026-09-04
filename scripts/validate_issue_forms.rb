@@ -71,10 +71,9 @@ end
 contact_link_url_counts = contact_link_urls.each_with_object(Hash.new(0)) do |url, counts|
   counts[url] += 1
 end
-contact_link_name_counts = contact_link_names.each_with_object(Hash.new(0)) do |name, counts|
-  counts[name] += 1
-end
-duplicate_contact_link_names = contact_link_name_counts.select { |_, count| count > 1 }.keys
+duplicate_contact_link_names = contact_link_names.group_by { |name| name.strip.downcase }.values.map do |names|
+  names.first if names.length > 1
+end.compact
 unless duplicate_contact_link_names.empty?
   config_errors << "contact_links contains duplicate names: #{duplicate_contact_link_names.join(', ')}"
 end
