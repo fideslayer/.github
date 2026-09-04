@@ -23,7 +23,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Validate issue forms
         run: ruby scripts/validate_issue_forms.rb
       - name: Test issue form validation
