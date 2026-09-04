@@ -108,6 +108,19 @@ puts "duplicate YAML mapping key: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("name: Bug report", "name: Bug report\nname: Duplicate bug report"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "duplicate form YAML mapping key: validator accepted an ambiguous issue form" if status.success?
+  expected_error = "contains duplicate YAML mapping keys: name"
+  abort "duplicate form YAML mapping key: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "duplicate form YAML mapping key: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
     File.read(form_path).sub("value: |\n        Please remove secrets and personal data before submitting.", "value: \"\"")
