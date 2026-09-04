@@ -630,3 +630,16 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "case-variant duplicate form names: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("labels:\n  - bug", "labels: bug"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-array form labels: validator accepted a scalar label value" if status.success?
+  expected_error = "labels must be an array"
+  abort "non-array form labels: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-array form labels: rejected"
