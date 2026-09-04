@@ -37,6 +37,17 @@ end
 
 puts "unsupported entry type: rejected"
 
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("type: textarea\n    id: expected", "type: upload\n    id: expected"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "upload entry type: validator rejected a supported issue form entry\n#{output}" unless status.success?
+end
+
+puts "upload entry type: accepted"
+
 output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: File.join(REPOSITORY_ROOT, "scripts"))
 abort "working-directory independence: validator rejected valid issue forms\n#{output}" unless status.success?
 
