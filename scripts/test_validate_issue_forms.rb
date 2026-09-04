@@ -543,6 +543,22 @@ puts "optional validation: accepted"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub("validations:\n      required: true", "validations: []")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-mapping validation: validator accepted an array" if status.success?
+  expected_error = "validations must be a mapping"
+  abort "non-mapping validation: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-mapping validation: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   config_path = File.join(directory, CONFIG_PATH)
   File.write(
     config_path,
