@@ -123,6 +123,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
     form_path,
     File.read(form_path).sub(
       "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n        - Stable"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "case-variant duplicate dropdown options: validator accepted duplicate choices" if status.success?
+  expected_error = "dropdown options must be a non-empty array of distinct non-empty strings"
+  abort "case-variant duplicate dropdown options: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "case-variant duplicate dropdown options: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
       "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n      default: 1"
     )
   )
