@@ -180,6 +180,9 @@ FORM_FILES.each do |path|
         options.all? { |option| option.is_a?(Hash) && option["label"].is_a?(String) && !option["label"].strip.empty? } &&
         option_labels.map { |label| label.strip.downcase }.uniq.length == option_labels.length
       errors << "#{id.inspect} checkbox options must be a non-empty array of mappings with distinct non-empty labels" unless valid_options
+      if options.is_a?(Array) && options.any? { |option| option.is_a?(Hash) && option.key?("required") && ![true, false].include?(option["required"]) }
+        errors << "#{id.inspect} checkbox option required must be a boolean"
+      end
     end
 
     if item.key?("validations")
