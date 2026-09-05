@@ -26,6 +26,11 @@ ATTRIBUTE_KEYS = {
   "textarea" => %w[label description placeholder value render],
   "upload" => %w[label description]
 }.freeze
+TEXT_ATTRIBUTE_KEYS = {
+  "input" => %w[label description placeholder value],
+  "textarea" => %w[label description placeholder value render],
+  "upload" => %w[label description]
+}.freeze
 
 abort "No issue forms found." if FORM_FILES.empty?
 abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
@@ -186,6 +191,11 @@ FORM_FILES.each do |path|
     if FORM_TYPES.include?(type) && attributes.is_a?(Hash)
       unknown_attribute_keys = attributes.keys - ATTRIBUTE_KEYS.fetch(type)
       errors << "#{type} entry attributes contain unknown keys: #{unknown_attribute_keys.join(', ')}" unless unknown_attribute_keys.empty?
+      TEXT_ATTRIBUTE_KEYS.fetch(type, []).each do |key|
+        next unless attributes.key?(key)
+
+        errors << "#{item['id'].inspect} #{type} #{key} must be a string" unless attributes[key].is_a?(String)
+      end
     end
     if type == "markdown"
       value = item.dig("attributes", "value")
