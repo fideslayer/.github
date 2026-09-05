@@ -946,6 +946,32 @@ puts "comma-delimited assignees: accepted"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: octocat, OCTOCAT"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "duplicate comma-delimited assignees: validator accepted redundant assignees" if status.success?
+  expected_error = "assignees must contain distinct non-empty strings"
+  abort "duplicate comma-delimited assignees: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "duplicate comma-delimited assignees: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nassignees:\n  - octocat\n  - OCTOCAT"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "duplicate assignee array: validator accepted redundant assignees" if status.success?
+  expected_error = "assignees must contain distinct non-empty strings"
+  abort "duplicate assignee array: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "duplicate assignee array: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nassignees:\n  - octocat\n  - hubot"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
