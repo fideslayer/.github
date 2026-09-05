@@ -423,6 +423,23 @@ puts "boolean dropdown multiple: accepted"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n      multiple: true"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "multi-select dropdown: validator rejected a valid setting\n#{output}" unless status.success?
+end
+
+puts "multi-select dropdown: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("type: textarea\n    id: expected", "type: checkboxes\n    id: expected"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
