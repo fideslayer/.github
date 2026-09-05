@@ -134,6 +134,11 @@ FORM_FILES.each do |path|
       end
     end
   end
+  if form.key?("projects")
+    projects = form["projects"]
+    valid_projects = projects.is_a?(String) && /\A[A-Za-z0-9-]+\/[1-9]\d*\z/.match?(projects)
+    errors << "projects must be a PROJECT-OWNER/PROJECT-NUMBER string" unless valid_projects
+  end
   if form.key?("assignees")
     assignees = form["assignees"]
     valid_assignees = assignees.is_a?(String) && assignees.split(",", -1).all? { |assignee| !assignee.strip.empty? }

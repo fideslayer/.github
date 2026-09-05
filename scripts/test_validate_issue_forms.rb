@@ -63,6 +63,30 @@ CASES = {
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects: 1"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "invalid projects value: validator accepted an unsupported project reference" if status.success?
+  expected_error = "projects must be a PROJECT-OWNER/PROJECT-NUMBER string"
+  abort "invalid projects value: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "invalid projects value: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects: fideslayer/1"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "valid projects value: validator rejected a supported project reference\n#{output}" unless status.success?
+end
+
+puts "valid projects value: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("type: input", "type: unsupported"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
