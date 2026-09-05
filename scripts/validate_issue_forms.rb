@@ -65,6 +65,10 @@ if contact_links.is_a?(Array)
       next
     end
 
+    unknown_link_keys = link.keys - %w[name url about]
+    unless unknown_link_keys.empty?
+      config_errors << "contact_links[#{index}] contains unknown keys: #{unknown_link_keys.join(', ')}"
+    end
     %w[name url about].each do |field|
       config_errors << "contact_links[#{index}].#{field} must be a non-empty string" unless link[field].is_a?(String) && !link[field].strip.empty?
     end

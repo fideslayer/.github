@@ -542,6 +542,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   config_path = File.join(directory, CONFIG_PATH)
   File.write(
     config_path,
+    File.read(config_path).sub(
+      "about: Read the documentation before opening a support issue.",
+      "about: Read the documentation before opening a support issue.\n    unexpected: true"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "unknown contact link key: validator accepted an unsupported setting" if status.success?
+  expected_error = "contact_links[0] contains unknown keys: unexpected"
+  abort "unknown contact link key: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "unknown contact link key: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
     "blank_issues_enabled: false\ncontact_links:\n  - name: Documentation\n    url: https://docs.fideslayer.com\n    about: Read the docs.\n  - name: Duplicate documentation\n    url: https://docs.fideslayer.com\n    about: This must be rejected.\n"
   )
 
