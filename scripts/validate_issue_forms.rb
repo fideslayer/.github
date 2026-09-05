@@ -49,6 +49,8 @@ config = load_yaml(CONFIG_PATH)
 abort "#{CONFIG_PATH}: must contain a YAML mapping" unless config.is_a?(Hash)
 
 config_errors = []
+unknown_config_keys = config.keys - %w[blank_issues_enabled contact_links]
+config_errors << "contains unknown keys: #{unknown_config_keys.join(', ')}" unless unknown_config_keys.empty?
 config_errors << "blank_issues_enabled must be a boolean" unless [true, false].include?(config["blank_issues_enabled"])
 contact_links = config["contact_links"]
 config_errors << "contact_links must be an array" unless contact_links.is_a?(Array)
