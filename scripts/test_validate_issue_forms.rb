@@ -387,6 +387,42 @@ puts "in-range dropdown default: accepted"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n      multiple: \"false\""
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-boolean dropdown multiple: validator accepted an invalid setting" if status.success?
+  expected_error = "dropdown multiple must be a boolean"
+  abort "non-boolean dropdown multiple: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-boolean dropdown multiple: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n      multiple: false"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "boolean dropdown multiple: validator rejected a valid setting\n#{output}" unless status.success?
+end
+
+puts "boolean dropdown multiple: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("type: textarea\n    id: expected", "type: checkboxes\n    id: expected"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)

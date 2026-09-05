@@ -205,6 +205,9 @@ FORM_FILES.each do |path|
         valid_default = default.is_a?(Integer) && default >= 0 && options.is_a?(Array) && default < options.length
         errors << "#{id.inspect} dropdown default must be an index of an option" unless valid_default
       end
+      if attributes.is_a?(Hash) && attributes.key?("multiple") && ![true, false].include?(attributes["multiple"])
+        errors << "#{id.inspect} dropdown multiple must be a boolean"
+      end
     end
 
     if type == "checkboxes"
