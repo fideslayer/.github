@@ -46,6 +46,23 @@ end
 
 puts "optional checkbox required option: accepted"
 
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: checkboxes\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - label: I have checked the expected behavior\n          required: true"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "required checkbox option: validator rejected a boolean true value\n#{output}" unless status.success?
+end
+
+puts "required checkbox option: accepted"
+
 CASES = {
   "whitespace form name" => ["name: Bug report", "name: '   '", "missing"],
   "whitespace form description" => ["description: Report a reproducible problem", "description: '   '", "missing"],
