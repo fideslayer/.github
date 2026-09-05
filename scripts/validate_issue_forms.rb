@@ -16,6 +16,7 @@ FORM_FILES = Dir[File.join(TEMPLATE_DIRECTORY, "*.{yml,yaml}")].reject do |path|
 end.sort.freeze
 FORM_TYPES = %w[checkboxes dropdown input markdown textarea upload].freeze
 FORM_KEYS = %w[name description title labels projects assignees body].freeze
+BODY_ENTRY_KEYS = %w[type id attributes validations].freeze
 
 abort "No issue forms found." if FORM_FILES.empty?
 abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
@@ -155,6 +156,9 @@ FORM_FILES.each do |path|
       errors << "body entries must be mappings"
       next
     end
+
+    unknown_entry_keys = item.keys - BODY_ENTRY_KEYS
+    errors << "body entry contains unknown keys: #{unknown_entry_keys.join(', ')}" unless unknown_entry_keys.empty?
 
     type = item["type"]
     errors << "#{type.inspect} is not a supported issue form entry type" unless FORM_TYPES.include?(type)
