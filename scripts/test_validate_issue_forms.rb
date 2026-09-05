@@ -147,6 +147,19 @@ puts "duplicate project list: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects:\n  - fideslayer/1\n  - FIDESLAYER/1"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "case-variant duplicate project list: validator accepted repeated project references" if status.success?
+  expected_error = "projects must contain distinct PROJECT-OWNER/PROJECT-NUMBER references"
+  abort "case-variant duplicate project list: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "case-variant duplicate project list: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects:\n  - fideslayer/1\n  - invalid"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
