@@ -15,6 +15,7 @@ FORM_FILES = Dir[File.join(TEMPLATE_DIRECTORY, "*.{yml,yaml}")].reject do |path|
   File.basename(path) == "config.yml"
 end.sort.freeze
 FORM_TYPES = %w[checkboxes dropdown input markdown textarea upload].freeze
+FORM_KEYS = %w[name description title labels projects assignees body].freeze
 
 abort "No issue forms found." if FORM_FILES.empty?
 abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
@@ -110,6 +111,8 @@ FORM_FILES.each do |path|
 
   abort "#{path}: must contain a YAML mapping" unless form.is_a?(Hash)
 
+  unknown_form_keys = form.keys - FORM_KEYS
+  errors << "contains unknown keys: #{unknown_form_keys.join(', ')}" unless unknown_form_keys.empty?
   %w[name description title].each do |field|
     errors << "missing #{field.inspect}" unless form[field].is_a?(String) && !form[field].strip.empty?
   end
