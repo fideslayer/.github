@@ -18,6 +18,14 @@ FORM_TYPES = %w[checkboxes dropdown input markdown textarea upload].freeze
 FORM_KEYS = %w[name description title labels projects assignees body].freeze
 BODY_ENTRY_KEYS = %w[type id attributes validations].freeze
 CHECKBOX_OPTION_KEYS = %w[label required].freeze
+ATTRIBUTE_KEYS = {
+  "checkboxes" => %w[label description options],
+  "dropdown" => %w[label description options multiple default],
+  "input" => %w[label description placeholder value],
+  "markdown" => %w[value],
+  "textarea" => %w[label description placeholder value render],
+  "upload" => %w[label description]
+}.freeze
 
 abort "No issue forms found." if FORM_FILES.empty?
 abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
@@ -163,6 +171,12 @@ FORM_FILES.each do |path|
 
     type = item["type"]
     errors << "#{type.inspect} is not a supported issue form entry type" unless FORM_TYPES.include?(type)
+    attributes = item["attributes"]
+    errors << "#{type.inspect} entry attributes must be a mapping" unless attributes.is_a?(Hash)
+    if FORM_TYPES.include?(type) && attributes.is_a?(Hash)
+      unknown_attribute_keys = attributes.keys - ATTRIBUTE_KEYS.fetch(type)
+      errors << "#{type} entry attributes contain unknown keys: #{unknown_attribute_keys.join(', ')}" unless unknown_attribute_keys.empty?
+    end
     if type == "markdown"
       value = item.dig("attributes", "value")
       errors << "markdown entry value must be a non-empty string" unless value.is_a?(String) && !value.strip.empty?
