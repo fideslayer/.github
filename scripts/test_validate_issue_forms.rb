@@ -681,6 +681,22 @@ puts "non-mapping validation: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub("validations:\n      required: true", "validations:\n      required: true\n      unexpected: true")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "unknown validation key: validator accepted an unsupported setting" if status.success?
+  expected_error = "validations contains unknown keys: unexpected"
+  abort "unknown validation key: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "unknown validation key: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   config_path = File.join(directory, CONFIG_PATH)
   File.write(
     config_path,
