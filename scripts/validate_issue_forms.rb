@@ -151,7 +151,10 @@ FORM_FILES.each do |path|
   if form.key?("projects")
     projects = form["projects"]
     valid_projects = projects.is_a?(String) && /\A[A-Za-z0-9-]+\/[1-9]\d*\z/.match?(projects)
-    errors << "projects must be a PROJECT-OWNER/PROJECT-NUMBER string" unless valid_projects
+    valid_projects ||= projects.is_a?(Array) && projects.any? && projects.all? do |project|
+      project.is_a?(String) && /\A[A-Za-z0-9-]+\/[1-9]\d*\z/.match?(project)
+    end
+    errors << "projects must be a non-empty PROJECT-OWNER/PROJECT-NUMBER string or array" unless valid_projects
   end
   if form.key?("assignees")
     assignees = form["assignees"]

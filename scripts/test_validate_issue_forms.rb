@@ -103,7 +103,7 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
   abort "invalid projects value: validator accepted an unsupported project reference" if status.success?
-  expected_error = "projects must be a PROJECT-OWNER/PROJECT-NUMBER string"
+  expected_error = "projects must be a non-empty PROJECT-OWNER/PROJECT-NUMBER string or array"
   abort "invalid projects value: missing expected error\n#{output}" unless output.include?(expected_error)
 end
 
@@ -119,6 +119,30 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "valid projects value: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects:\n  - fideslayer/1\n  - fideslayer/2"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "project list: validator rejected supported project references\n#{output}" unless status.success?
+end
+
+puts "project list: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects:\n  - fideslayer/1\n  - invalid"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "invalid project list: validator accepted an unsupported project reference\n#{output}" if status.success?
+  expected_error = "projects must be a non-empty PROJECT-OWNER/PROJECT-NUMBER string or array"
+  abort "invalid project list: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "invalid project list: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
