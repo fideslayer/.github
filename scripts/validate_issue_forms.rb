@@ -161,6 +161,7 @@ FORM_FILES.each do |path|
     if type == "markdown"
       value = item.dig("attributes", "value")
       errors << "markdown entry value must be a non-empty string" unless value.is_a?(String) && !value.strip.empty?
+      errors << "markdown entries must not define validations" if item.key?("validations")
       next
     end
 
