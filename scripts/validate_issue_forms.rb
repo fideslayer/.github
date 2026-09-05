@@ -155,6 +155,9 @@ FORM_FILES.each do |path|
       project.is_a?(String) && /\A[A-Za-z0-9-]+\/[1-9]\d*\z/.match?(project)
     end
     errors << "projects must be a non-empty PROJECT-OWNER/PROJECT-NUMBER string or array" unless valid_projects
+    if projects.is_a?(Array) && valid_projects && projects.uniq.length != projects.length
+      errors << "projects must contain distinct PROJECT-OWNER/PROJECT-NUMBER references"
+    end
   end
   if form.key?("assignees")
     assignees = form["assignees"]
