@@ -17,6 +17,7 @@ end.sort.freeze
 FORM_TYPES = %w[checkboxes dropdown input markdown textarea upload].freeze
 FORM_KEYS = %w[name description title labels projects assignees body].freeze
 BODY_ENTRY_KEYS = %w[type id attributes validations].freeze
+CHECKBOX_OPTION_KEYS = %w[label required].freeze
 
 abort "No issue forms found." if FORM_FILES.empty?
 abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
@@ -199,6 +200,14 @@ FORM_FILES.each do |path|
         options.all? { |option| option.is_a?(Hash) && option["label"].is_a?(String) && !option["label"].strip.empty? } &&
         option_labels.map { |label| label.strip.downcase }.uniq.length == option_labels.length
       errors << "#{id.inspect} checkbox options must be a non-empty array of mappings with distinct non-empty labels" unless valid_options
+      if options.is_a?(Array)
+        options.each do |option|
+          next unless option.is_a?(Hash)
+
+          unknown_option_keys = option.keys - CHECKBOX_OPTION_KEYS
+          errors << "#{id.inspect} checkbox option contains unknown keys: #{unknown_option_keys.join(', ')}" unless unknown_option_keys.empty?
+        end
+      end
       if options.is_a?(Array) && options.any? { |option| option.is_a?(Hash) && option.key?("required") && ![true, false].include?(option["required"]) }
         errors << "#{id.inspect} checkbox option required must be a boolean"
       end
