@@ -529,6 +529,22 @@ puts "unknown form key: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub("id: repository", "id: repository\n    unexpected: true")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "unknown body entry key: validator accepted an unsupported setting" if status.success?
+  expected_error = "body entry contains unknown keys: unexpected"
+  abort "unknown body entry key: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "unknown body entry key: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   config_path = File.join(directory, CONFIG_PATH)
   File.write(config_path, "contact_links: []\n")
 
