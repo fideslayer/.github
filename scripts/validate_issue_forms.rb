@@ -164,6 +164,10 @@ FORM_FILES.each do |path|
     valid_assignees = assignees.is_a?(String) && assignees.split(",", -1).all? { |assignee| !assignee.strip.empty? }
     valid_assignees ||= assignees.is_a?(Array) && assignees.any? && assignees.all? { |assignee| assignee.is_a?(String) && !assignee.strip.empty? }
     errors << "assignees must be an array of non-empty strings or a non-empty comma-delimited string" unless valid_assignees
+    normalized_assignees = assignees.is_a?(String) ? assignees.split(",", -1) : assignees
+    if valid_assignees && normalized_assignees.map { |assignee| assignee.strip.downcase }.uniq.length != normalized_assignees.length
+      errors << "assignees must contain distinct non-empty strings"
+    end
   end
 
   ids = form.fetch("body", []).each_with_object([]) do |item, collected_ids|
