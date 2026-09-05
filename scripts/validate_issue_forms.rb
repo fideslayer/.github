@@ -202,8 +202,12 @@ FORM_FILES.each do |path|
     if item.key?("validations")
       validations = item["validations"]
       errors << "#{id.inspect} validations must be a mapping" unless validations.is_a?(Hash)
-      if validations.is_a?(Hash) && validations.key?("required") && ![true, false].include?(validations["required"])
-        errors << "#{id.inspect} validations.required must be a boolean"
+      if validations.is_a?(Hash)
+        unknown_validation_keys = validations.keys - ["required"]
+        errors << "#{id.inspect} validations contains unknown keys: #{unknown_validation_keys.join(', ')}" unless unknown_validation_keys.empty?
+        if validations.key?("required") && ![true, false].include?(validations["required"])
+          errors << "#{id.inspect} validations.required must be a boolean"
+        end
       end
     end
 
