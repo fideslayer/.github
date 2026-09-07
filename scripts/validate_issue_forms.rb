@@ -15,7 +15,7 @@ FORM_FILES = Dir[File.join(TEMPLATE_DIRECTORY, "*.{yml,yaml}")].reject do |path|
   File.basename(path) == "config.yml"
 end.sort.freeze
 FORM_TYPES = %w[checkboxes dropdown input markdown textarea upload].freeze
-FORM_KEYS = %w[name description title labels projects assignees body].freeze
+FORM_KEYS = %w[name description title type labels projects assignees body].freeze
 BODY_ENTRY_KEYS = %w[type id attributes validations].freeze
 CHECKBOX_OPTION_KEYS = %w[label required].freeze
 ATTRIBUTE_KEYS = {
@@ -136,6 +136,9 @@ FORM_FILES.each do |path|
   errors << "contains unknown keys: #{unknown_form_keys.join(', ')}" unless unknown_form_keys.empty?
   %w[name description title].each do |field|
     errors << "missing #{field.inspect}" unless form[field].is_a?(String) && !form[field].strip.empty?
+  end
+  if form.key?("type")
+    errors << "type must be a non-empty string" unless form["type"].is_a?(String) && !form["type"].strip.empty?
   end
   if form["name"].is_a?(String) && !form["name"].strip.empty?
     errors << "name must be more than 3 characters" unless form["name"].strip.length > 3
