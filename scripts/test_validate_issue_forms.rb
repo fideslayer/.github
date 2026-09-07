@@ -1367,3 +1367,22 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "textarea default value: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "label: Expected behavior",
+      "label: Expected behavior\n      value: 1"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-string textarea value: validator accepted an invalid default value" if status.success?
+  expected_error = "textarea value must be a string"
+  abort "non-string textarea value: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-string textarea value: rejected"
