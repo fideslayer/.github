@@ -202,6 +202,9 @@ FORM_FILES.each do |path|
 
         errors << "#{item['id'].inspect} #{type} #{key} must be a string" unless attributes[key].is_a?(String)
       end
+      if type == "textarea" && attributes["render"].is_a?(String) && attributes["render"].strip.empty?
+        errors << "#{item['id'].inspect} textarea render must be a non-empty string"
+      end
     end
     if type == "markdown"
       value = item.dig("attributes", "value")
