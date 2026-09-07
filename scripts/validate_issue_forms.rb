@@ -161,12 +161,12 @@ FORM_FILES.each do |path|
   end
   if form.key?("projects")
     projects = form["projects"]
-    valid_projects = projects.is_a?(String) && /\A[A-Za-z0-9-]+\/[1-9]\d*\z/.match?(projects)
-    valid_projects ||= projects.is_a?(Array) && projects.any? && projects.all? do |project|
-      project.is_a?(String) && /\A[A-Za-z0-9-]+\/[1-9]\d*\z/.match?(project)
+    project_references = projects.is_a?(String) ? projects.split(",", -1) : projects
+    valid_projects = project_references.is_a?(Array) && project_references.any? && project_references.all? do |project|
+      project.is_a?(String) && /\A[A-Za-z0-9-]+\/[1-9]\d*\z/.match?(project.strip)
     end
     errors << "projects must be a non-empty PROJECT-OWNER/PROJECT-NUMBER string or array" unless valid_projects
-    if projects.is_a?(Array) && valid_projects && projects.map(&:downcase).uniq.length != projects.length
+    if valid_projects && project_references.map { |project| project.strip.downcase }.uniq.length != project_references.length
       errors << "projects must contain distinct PROJECT-OWNER/PROJECT-NUMBER references"
     end
   end
