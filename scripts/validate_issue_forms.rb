@@ -269,8 +269,13 @@ FORM_FILES.each do |path|
         if validations.key?("required") && ![true, false].include?(validations["required"])
           errors << "#{id.inspect} validations.required must be a boolean"
         end
-        if type == "upload" && validations.key?("accept") && (!validations["accept"].is_a?(String) || validations["accept"].strip.empty?)
-          errors << "#{id.inspect} upload validations.accept must be a non-empty string"
+        if type == "upload" && validations.key?("accept")
+          accepted_file_types = validations["accept"]
+          valid_accepted_file_types = accepted_file_types.is_a?(String) &&
+            accepted_file_types.split(",", -1).all? { |file_type| !file_type.strip.empty? }
+          unless valid_accepted_file_types
+            errors << "#{id.inspect} upload validations.accept must be a comma-delimited list of non-empty values"
+          end
         end
       end
     end
