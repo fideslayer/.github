@@ -97,7 +97,7 @@ if contact_links.is_a?(Array)
     begin
       url = URI.parse(link["url"])
       valid_percent_encoding = [url.query, url.fragment].compact.none? { |component| component.match?(/%(?![0-9A-Fa-f]{2})/) }
-      valid_https_url = url.is_a?(URI::HTTPS) && !url.host.to_s.empty? && valid_percent_encoding
+      valid_https_url = url.is_a?(URI::HTTPS) && !url.host.to_s.empty? && url.userinfo.nil? && valid_percent_encoding
     rescue URI::InvalidURIError
       valid_https_url = false
     end
