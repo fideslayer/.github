@@ -695,7 +695,9 @@ end
 CONFIG_CASES = {
   "non-boolean blank issues enabled" => ["blank_issues_enabled: false", "blank_issues_enabled: \"false\"", "blank_issues_enabled must be a boolean"],
   "whitespace contact link name" => ["name: FidesLayer documentation", "name: '   '", "contact_links[0].name must be a non-empty string"],
+  "non-string contact link name" => ["name: FidesLayer documentation", "name: true", "contact_links[0].name must be a non-empty string"],
   "non-HTTPS contact link URL" => ["url: https://docs.fideslayer.com", "url: http://docs.fideslayer.com", "contact_links[0].url must be an absolute HTTPS URL"],
+  "non-string contact link URL" => ["url: https://docs.fideslayer.com", "url: true", "contact_links[0].url must be a non-empty string"],
   "credential-bearing contact link URL" => ["url: https://docs.fideslayer.com", "url: https://user:password@docs.fideslayer.com", "contact_links[0].url must be an absolute HTTPS URL"],
   "malformed contact link URL query" => ["url: https://docs.fideslayer.com", "url: https://docs.fideslayer.com?query=%zz", "contact_links[0].url must be an absolute HTTPS URL"],
   "whitespace contact link about" => ["about: Read the documentation before opening a support issue.", "about: '   '", "contact_links[0].about must be a non-empty string"],
