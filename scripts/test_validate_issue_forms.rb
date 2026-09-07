@@ -399,6 +399,22 @@ puts "markdown validations: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub("type: markdown\n    attributes:", "type: markdown\n    id: disclosure\n    attributes:")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "markdown id: validator accepted an invalid issue form" if status.success?
+  expected_error = "markdown entries must not define ids"
+  abort "markdown id: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "markdown id: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("type: textarea\n    id: expected", "type: dropdown\n    id: expected"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
