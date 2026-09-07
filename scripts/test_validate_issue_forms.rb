@@ -1079,3 +1079,36 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "non-string textarea render: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    <<~YAML
+      #{File.read(form_path)}
+        - type: checkboxes
+          id: consent
+          attributes:
+            label: Consent
+            description: true
+            options:
+              - label: I agree
+        - type: dropdown
+          id: severity
+          attributes:
+            label: Severity
+            description: false
+            options:
+              - Low
+    YAML
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-string choice descriptions: validator accepted invalid descriptions" if status.success?
+  expected_errors = ["checkboxes description must be a string", "dropdown description must be a string"]
+  missing_errors = expected_errors.reject { |expected_error| output.include?(expected_error) }
+  abort "non-string choice descriptions: missing expected errors\n#{output}" unless missing_errors.empty?
+end
+
+puts "non-string choice descriptions: rejected"

@@ -27,6 +27,8 @@ ATTRIBUTE_KEYS = {
   "upload" => %w[label description]
 }.freeze
 TEXT_ATTRIBUTE_KEYS = {
+  "checkboxes" => %w[label description],
+  "dropdown" => %w[label description],
   "input" => %w[label description placeholder value],
   "textarea" => %w[label description placeholder value render],
   "upload" => %w[label description]
