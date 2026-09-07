@@ -367,6 +367,22 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
+    File.read(form_path).sub("value: |\n        Please remove secrets and personal data before submitting.", "value: true")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-string markdown value: validator accepted an invalid issue form" if status.success?
+  expected_error = "markdown entry value must be a non-empty string"
+  abort "non-string markdown value: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-string markdown value: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
     File.read(form_path).sub("type: markdown\n    attributes:", "type: markdown\n    validations:\n      required: true\n    attributes:")
   )
 
