@@ -149,14 +149,13 @@ FORM_FILES.each do |path|
   end
   errors << "body must be a non-empty array" unless form["body"].is_a?(Array) && form["body"].any?
   if form.key?("labels")
-    errors << "labels must be an array" unless form["labels"].is_a?(Array)
-    if form["labels"].is_a?(Array)
-      labels = form["labels"]
-      if labels.any? { |label| !label.is_a?(String) || label.strip.empty? }
-        errors << "labels must contain only non-empty strings"
-      elsif labels.map { |label| label.strip.downcase }.uniq.length != labels.length
-        errors << "labels must contain distinct non-empty strings"
-      end
+    labels = form["labels"]
+    normalized_labels = labels.is_a?(String) ? labels.split(",", -1) : labels
+    valid_labels = normalized_labels.is_a?(Array) && normalized_labels.any? &&
+      normalized_labels.all? { |label| label.is_a?(String) && !label.strip.empty? }
+    errors << "labels must be an array of non-empty strings or a non-empty comma-delimited string" unless valid_labels
+    if valid_labels && normalized_labels.map { |label| label.strip.downcase }.uniq.length != normalized_labels.length
+      errors << "labels must contain distinct non-empty strings"
     end
   end
   if form.key?("projects")
