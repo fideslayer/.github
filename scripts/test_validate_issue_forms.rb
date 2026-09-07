@@ -87,8 +87,8 @@ CASES = {
   "whitespace form description" => ["description: Report a reproducible problem", "description: '   '", "missing"],
   "non-string form description" => ["description: Report a reproducible problem", "description: 1", "missing"],
   "whitespace form title" => ['title: "[Bug]: "', "title: '   '", "missing"],
-  "whitespace form label" => ["  - bug", "  - '   '", "labels must contain only non-empty strings"],
-  "non-string form label" => ["  - bug", "  - 1", "labels must contain only non-empty strings"],
+  "whitespace form label" => ["  - bug", "  - '   '", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
+  "non-string form label" => ["  - bug", "  - 1", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "non-string form id" => ["id: repository", "id: 1", "entry id must be a non-empty string"],
   "whitespace attribute label" => ["label: Affected repository", "label: '   '", "is missing an attribute label"],
   "non-string form assignees" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: 1", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
@@ -1134,15 +1134,52 @@ puts "short form name: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
-  File.write(form_path, File.read(form_path).sub("labels:\n  - bug", "labels: bug"))
+  File.write(form_path, File.read(form_path).sub("labels:\n  - bug", "labels: 1"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
-  abort "non-array form labels: validator accepted a scalar label value" if status.success?
-  expected_error = "labels must be an array"
-  abort "non-array form labels: missing expected error\n#{output}" unless output.include?(expected_error)
+  abort "non-string form labels: validator accepted a numeric label value" if status.success?
+  expected_error = "labels must be an array of non-empty strings or a non-empty comma-delimited string"
+  abort "non-string form labels: missing expected error\n#{output}" unless output.include?(expected_error)
 end
 
-puts "non-array form labels: rejected"
+puts "non-string form labels: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("labels:\n  - bug", "labels: bug, enhancement"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "comma-delimited form labels: validator rejected a supported label list\n#{output}" unless status.success?
+end
+
+puts "comma-delimited form labels: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("labels:\n  - bug", "labels: bug, "))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "empty comma-delimited form label: validator accepted an invalid label list" if status.success?
+  expected_error = "labels must be an array of non-empty strings or a non-empty comma-delimited string"
+  abort "empty comma-delimited form label: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "empty comma-delimited form label: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("labels:\n  - bug", "labels: bug, Bug"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "duplicate comma-delimited form labels: validator accepted redundant labels" if status.success?
+  expected_error = "labels must contain distinct non-empty strings"
+  abort "duplicate comma-delimited form labels: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "duplicate comma-delimited form labels: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
