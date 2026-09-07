@@ -1147,6 +1147,19 @@ puts "non-string form labels: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("labels:\n  - bug", "labels: []"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "empty form labels: validator accepted an empty label list" if status.success?
+  expected_error = "labels must be an array of non-empty strings or a non-empty comma-delimited string"
+  abort "empty form labels: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "empty form labels: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("labels:\n  - bug", "labels: bug, enhancement"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
