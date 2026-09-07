@@ -1112,3 +1112,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "non-string choice descriptions: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub("placeholder: e.g. fideslayer/web", "placeholder: true")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-string input placeholder: validator accepted an invalid placeholder" if status.success?
+  expected_error = "input placeholder must be a string"
+  abort "non-string input placeholder: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-string input placeholder: rejected"
