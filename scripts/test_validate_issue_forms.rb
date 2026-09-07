@@ -134,6 +134,43 @@ puts "project list: accepted"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects: fideslayer/1, fideslayer/2"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "comma-delimited projects: validator rejected supported project references\n#{output}" unless status.success?
+end
+
+puts "comma-delimited projects: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects: fideslayer/1, "))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "empty comma-delimited project: validator accepted an invalid project reference" if status.success?
+  expected_error = "projects must be a non-empty PROJECT-OWNER/PROJECT-NUMBER string or array"
+  abort "empty comma-delimited project: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "empty comma-delimited project: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects: fideslayer/1, FIDESLAYER/1"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "duplicate comma-delimited projects: validator accepted redundant project references" if status.success?
+  expected_error = "projects must contain distinct PROJECT-OWNER/PROJECT-NUMBER references"
+  abort "duplicate comma-delimited projects: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "duplicate comma-delimited projects: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects:\n  - fideslayer/1\n  - fideslayer/1"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
