@@ -1265,3 +1265,20 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "non-string issue type: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "label: Expected behavior",
+      "label: Expected behavior\n      render: shell"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "textarea render mode: validator rejected a valid rendering mode\n#{output}" unless status.success?
+end
+
+puts "textarea render mode: accepted"
