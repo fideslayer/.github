@@ -1128,3 +1128,27 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "non-string input placeholder: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\ntype: bug"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "issue type: validator rejected a supported top-level issue type\n#{output}" unless status.success?
+end
+
+puts "issue type: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\ntype: 1"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-string issue type: validator accepted an invalid top-level issue type" if status.success?
+  expected_error = "type must be a non-empty string"
+  abort "non-string issue type: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-string issue type: rejected"
