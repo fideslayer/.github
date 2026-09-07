@@ -1386,3 +1386,43 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "non-string textarea value: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path)
+      .sub("type: textarea\n    id: expected", "type: upload\n    id: expected")
+      .sub(
+        "description: What did you expect to happen?\n    validations:",
+        "description: What did you expect to happen?\n    validations:\n      accept: .png,.log"
+      )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "upload accepted-file types: validator rejected a valid upload accept list\n#{output}" unless status.success?
+end
+
+puts "upload accepted-file types: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path)
+      .sub("type: textarea\n    id: expected", "type: upload\n    id: expected")
+      .sub(
+        "description: What did you expect to happen?\n    validations:",
+        "description: What did you expect to happen?\n    validations:\n      accept: 1"
+      )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-string upload accepted-file types: validator accepted an invalid upload accept list" if status.success?
+  expected_error = "upload validations.accept must be a string"
+  abort "non-string upload accepted-file types: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-string upload accepted-file types: rejected"
