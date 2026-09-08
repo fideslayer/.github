@@ -73,6 +73,7 @@ end
 def canonical_contact_link_url(url)
   url.query = nil if url.query == ""
   url.fragment = nil if url.fragment == ""
+  url.host = url.host.delete_suffix(".")
   url.path = canonical_percent_encoding(url.path)
   url.query = canonical_percent_encoding(url.query) if url.query
   url.fragment = canonical_percent_encoding(url.fragment) if url.fragment
