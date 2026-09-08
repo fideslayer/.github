@@ -62,13 +62,20 @@ rescue Psych::Exception => error
 end
 
 
-def canonical_contact_link_url(url)
-  url.query = nil if url.query == ""
-  url.fragment = nil if url.fragment == ""
-  url.path = url.path.gsub(/%([0-9A-Fa-f]{2})/) do |match|
+def canonical_percent_encoding(component)
+  component.gsub(/%([0-9A-Fa-f]{2})/) do |match|
     decoded_character = Regexp.last_match(1).to_i(16).chr
     decoded_character.match?(/[A-Za-z0-9._~-]/) ? decoded_character : match.upcase
   end
+end
+
+
+def canonical_contact_link_url(url)
+  url.query = nil if url.query == ""
+  url.fragment = nil if url.fragment == ""
+  url.path = canonical_percent_encoding(url.path)
+  url.query = canonical_percent_encoding(url.query) if url.query
+  url.fragment = canonical_percent_encoding(url.fragment) if url.fragment
   url.normalize.to_s
 end
 
