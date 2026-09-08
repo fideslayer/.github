@@ -1401,70 +1401,9 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   )
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
-  abort "upload accepted-file types: validator rejected a valid upload accept list\n#{output}" unless status.success?
+  abort "unsupported upload accept validation: validator accepted an unsupported validation key" if status.success?
+  expected_error = "validations contains unknown keys: accept"
+  abort "unsupported upload accept validation: missing expected error\n#{output}" unless output.include?(expected_error)
 end
 
-puts "upload accepted-file types: accepted"
-
-Dir.mktmpdir("validate-issue-forms") do |directory|
-  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
-  form_path = File.join(directory, FORM_PATH)
-  File.write(
-    form_path,
-    File.read(form_path)
-      .sub("type: textarea\n    id: expected", "type: upload\n    id: expected")
-      .sub(
-        "description: What did you expect to happen?\n    validations:",
-        "description: What did you expect to happen?\n    validations:\n      accept: '   '"
-      )
-  )
-
-  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
-  abort "blank upload accepted-file types: validator accepted an empty upload filter" if status.success?
-  expected_error = "upload validations.accept must be a comma-delimited list of non-empty values"
-  abort "blank upload accepted-file types: missing expected error\n#{output}" unless output.include?(expected_error)
-end
-
-puts "blank upload accepted-file types: rejected"
-
-Dir.mktmpdir("validate-issue-forms") do |directory|
-  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
-  form_path = File.join(directory, FORM_PATH)
-  File.write(
-    form_path,
-    File.read(form_path)
-      .sub("type: textarea\n    id: expected", "type: upload\n    id: expected")
-      .sub(
-        "description: What did you expect to happen?\n    validations:",
-        "description: What did you expect to happen?\n    validations:\n      accept: 1"
-      )
-  )
-
-  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
-  abort "non-string upload accepted-file types: validator accepted an invalid upload accept list" if status.success?
-  expected_error = "upload validations.accept must be a comma-delimited list of non-empty values"
-  abort "non-string upload accepted-file types: missing expected error\n#{output}" unless output.include?(expected_error)
-end
-
-puts "non-string upload accepted-file types: rejected"
-
-Dir.mktmpdir("validate-issue-forms") do |directory|
-  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
-  form_path = File.join(directory, FORM_PATH)
-  File.write(
-    form_path,
-    File.read(form_path)
-      .sub("type: textarea\n    id: expected", "type: upload\n    id: expected")
-      .sub(
-        "description: What did you expect to happen?\n    validations:",
-        "description: What did you expect to happen?\n    validations:\n      accept: .png,,.log"
-      )
-  )
-
-  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
-  abort "empty upload accepted-file type: validator accepted an empty filter segment" if status.success?
-  expected_error = "upload validations.accept must be a comma-delimited list of non-empty values"
-  abort "empty upload accepted-file type: missing expected error\n#{output}" unless output.include?(expected_error)
-end
-
-puts "empty upload accepted-file type: rejected"
+puts "unsupported upload accept validation: rejected"
