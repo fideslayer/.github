@@ -228,10 +228,12 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   File.write(form_path, File.read(form_path).sub("type: textarea\n    id: expected", "type: upload\n    id: expected"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
-  abort "upload entry type: validator rejected a supported issue form entry\n#{output}" unless status.success?
+  abort "unsupported upload entry type: validator accepted an unsupported issue form entry" if status.success?
+  expected_error = "\"upload\" is not a supported issue form entry type"
+  abort "unsupported upload entry type: missing expected error\n#{output}" unless output.include?(expected_error)
 end
 
-puts "upload entry type: accepted"
+puts "unsupported upload entry type: rejected"
 
 output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: File.join(REPOSITORY_ROOT, "scripts"))
 abort "working-directory independence: validator rejected valid issue forms\n#{output}" unless status.success?
