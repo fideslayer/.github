@@ -14,7 +14,7 @@ CONFIG_PATH = File.join(TEMPLATE_DIRECTORY, "config.yml").freeze
 FORM_FILES = Dir[File.join(TEMPLATE_DIRECTORY, "*.{yml,yaml}")].reject do |path|
   File.basename(path) == "config.yml"
 end.sort.freeze
-FORM_TYPES = %w[checkboxes dropdown input markdown textarea upload].freeze
+FORM_TYPES = %w[checkboxes dropdown input markdown textarea].freeze
 FORM_KEYS = %w[name description title type labels projects assignees body].freeze
 BODY_ENTRY_KEYS = %w[type id attributes validations].freeze
 CHECKBOX_OPTION_KEYS = %w[label required].freeze
@@ -23,15 +23,13 @@ ATTRIBUTE_KEYS = {
   "dropdown" => %w[label description options multiple default],
   "input" => %w[label description placeholder value],
   "markdown" => %w[value],
-  "textarea" => %w[label description placeholder value render],
-  "upload" => %w[label description]
+  "textarea" => %w[label description placeholder value render]
 }.freeze
 TEXT_ATTRIBUTE_KEYS = {
   "checkboxes" => %w[label description],
   "dropdown" => %w[label description],
   "input" => %w[label description placeholder value],
-  "textarea" => %w[label description placeholder value render],
-  "upload" => %w[label description]
+  "textarea" => %w[label description placeholder value render]
 }.freeze
 
 abort "No issue forms found." if FORM_FILES.empty?
