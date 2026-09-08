@@ -61,6 +61,18 @@ rescue Psych::Exception => error
   abort "#{path}: invalid YAML: #{error.message}"
 end
 
+
+def canonical_contact_link_url(url)
+  url.query = nil if url.query == ""
+  url.fragment = nil if url.fragment == ""
+  url.path = url.path.gsub(/%([0-9A-Fa-f]{2})/) do |match|
+    decoded_character = Regexp.last_match(1).to_i(16).chr
+    decoded_character.match?(/[A-Za-z0-9._~-]/) ? decoded_character : match.upcase
+  end
+  url.normalize.to_s
+end
+
+
 config = load_yaml(CONFIG_PATH)
 abort "#{CONFIG_PATH}: must contain a YAML mapping" unless config.is_a?(Hash)
 
@@ -101,9 +113,7 @@ if contact_links.is_a?(Array)
     end
     config_errors << "contact_links[#{index}].url must be an absolute HTTPS URL" unless valid_https_url
     if valid_https_url
-      url.query = nil if url.query == ""
-      url.fragment = nil if url.fragment == ""
-      contact_link_urls << url.normalize.to_s
+      contact_link_urls << canonical_contact_link_url(url)
     end
   end
 end
