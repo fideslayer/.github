@@ -1474,3 +1474,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "encoded-unreserved duplicate contact link query: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    File.read(config_path).sub("url: https://docs.fideslayer.com", "url: https://docs.fideslayer.com:99999")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "out-of-range contact link port: validator accepted an invalid HTTPS URL" if status.success?
+  expected_error = "contact_links[0].url must be an absolute HTTPS URL"
+  abort "out-of-range contact link port: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "out-of-range contact link port: rejected"
