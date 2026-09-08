@@ -102,6 +102,7 @@ if contact_links.is_a?(Array)
     config_errors << "contact_links[#{index}].url must be an absolute HTTPS URL" unless valid_https_url
     if valid_https_url
       url.query = nil if url.query == ""
+      url.fragment = nil if url.fragment == ""
       contact_link_urls << url.normalize.to_s
     end
   end
