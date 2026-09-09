@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require "uri"
+require "ipaddr"
 require "yaml"
 
 repository_root = if File.directory?(File.join(Dir.pwd, ".github", "ISSUE_TEMPLATE"))
@@ -101,6 +102,21 @@ def canonical_contact_link_url(url)
 end
 
 
+def valid_contact_link_host?(host)
+  return false if host.delete(".").empty? || host.start_with?(".") || host.include?("..")
+
+  begin
+    return true if IPAddr.new(host).ipv4? || IPAddr.new(host).ipv6?
+  rescue IPAddr::InvalidAddressError
+    return false if host.match?(/\A[0-9.]+\z/)
+  end
+
+  host.split(".").all? do |label|
+    /\A[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\z/.match?(label)
+  end
+end
+
+
 config = load_yaml(CONFIG_PATH)
 abort "#{CONFIG_PATH}: must contain a YAML mapping" unless config.is_a?(Hash)
 
@@ -137,7 +153,7 @@ if contact_links.is_a?(Array)
       valid_percent_encoding = [url.path, url.query, url.fragment].compact.none? { |component| component.match?(/%(?![0-9A-Fa-f]{2})/) }
       valid_port = url.port.between?(1, 65_535)
       host = url.host.to_s
-      valid_host = !host.delete(".").empty? && !host.start_with?(".") && !host.include?("..")
+      valid_host = valid_contact_link_host?(host)
       valid_https_url = url.is_a?(URI::HTTPS) && valid_host && url.userinfo.nil? && valid_percent_encoding && valid_port
     rescue URI::InvalidURIError
       valid_https_url = false
