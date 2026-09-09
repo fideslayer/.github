@@ -1480,6 +1480,22 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   config_path = File.join(directory, CONFIG_PATH)
   File.write(
     config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Team documentation\n    url: https://docs.fideslayer.com/guide#view=~team\n    about: First link.\n  - name: Encoded team documentation\n    url: https://docs.fideslayer.com/guide#view=%7Eteam\n    about: Same destination with an encoded unreserved fragment character.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "encoded-unreserved duplicate contact link fragment: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com/guide#view=~team"
+  abort "encoded-unreserved duplicate contact link fragment: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "encoded-unreserved duplicate contact link fragment: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
     File.read(config_path).sub("url: https://docs.fideslayer.com", "url: https://docs.fideslayer.com:99999")
   )
 
