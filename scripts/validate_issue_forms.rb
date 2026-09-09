@@ -136,7 +136,8 @@ if contact_links.is_a?(Array)
       url = URI.parse(link["url"])
       valid_percent_encoding = [url.path, url.query, url.fragment].compact.none? { |component| component.match?(/%(?![0-9A-Fa-f]{2})/) }
       valid_port = url.port.between?(1, 65_535)
-      valid_https_url = url.is_a?(URI::HTTPS) && !url.host.to_s.empty? && url.userinfo.nil? && valid_percent_encoding && valid_port
+      valid_host = !url.host.to_s.delete(".").empty?
+      valid_https_url = url.is_a?(URI::HTTPS) && valid_host && url.userinfo.nil? && valid_percent_encoding && valid_port
     rescue URI::InvalidURIError
       valid_https_url = false
     end
