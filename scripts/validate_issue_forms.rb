@@ -70,11 +70,31 @@ def canonical_percent_encoding(component)
 end
 
 
+def remove_dot_segments(path)
+  segments = []
+  path.split("/", -1).each do |segment|
+    case segment
+    when "."
+      next
+    when ".."
+      segments.pop unless segments.empty?
+    else
+      segments << segment
+    end
+  end
+
+  normalized_path = segments.join("/")
+  normalized_path = "/" if normalized_path.empty? && path.start_with?("/")
+  normalized_path += "/" if [".", ".."].include?(path.split("/", -1).last) && !normalized_path.end_with?("/")
+  normalized_path
+end
+
+
 def canonical_contact_link_url(url)
   url.query = nil if url.query == ""
   url.fragment = nil if url.fragment == ""
   url.host = url.host.delete_suffix(".")
-  url.path = canonical_percent_encoding(url.path)
+  url.path = remove_dot_segments(canonical_percent_encoding(url.path))
   url.query = canonical_percent_encoding(url.query) if url.query
   url.fragment = canonical_percent_encoding(url.fragment) if url.fragment
   url.normalize.to_s

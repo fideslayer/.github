@@ -1554,3 +1554,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "leading-zero default-port duplicate contact link URL: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Documentation\n    url: https://docs.fideslayer.com/guide\n    about: First link.\n  - name: Dot-segment documentation\n    url: https://docs.fideslayer.com/guide/../guide\n    about: The same destination with a dot segment.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "dot-segment duplicate contact link URL: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com/guide"
+  abort "dot-segment duplicate contact link URL: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "dot-segment duplicate contact link URL: rejected"
