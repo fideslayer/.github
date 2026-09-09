@@ -1522,3 +1522,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "malformed contact link fragment: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "#{File.read(config_path)}\n  - name: Default-port duplicate documentation\n    url: https://docs.fideslayer.com:443\n    about: The same destination with an explicit HTTPS default port.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "default-port duplicate contact link URL: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com/"
+  abort "default-port duplicate contact link URL: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "default-port duplicate contact link URL: rejected"
