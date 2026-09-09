@@ -718,6 +718,7 @@ CONFIG_CASES = {
   "non-string contact link name" => ["name: FidesLayer documentation", "name: true", "contact_links[0].name must be a non-empty string"],
   "non-HTTPS contact link URL" => ["url: https://docs.fideslayer.com", "url: http://docs.fideslayer.com", "contact_links[0].url must be an absolute HTTPS URL"],
   "dot-only contact link URL host" => ["url: https://docs.fideslayer.com", "url: https://.", "contact_links[0].url must be an absolute HTTPS URL"],
+  "empty-label contact link URL host" => ["url: https://docs.fideslayer.com", "url: https://docs..fideslayer.com", "contact_links[0].url must be an absolute HTTPS URL"],
   "non-string contact link URL" => ["url: https://docs.fideslayer.com", "url: true", "contact_links[0].url must be a non-empty string"],
   "credential-bearing contact link URL" => ["url: https://docs.fideslayer.com", "url: https://user:password@docs.fideslayer.com", "contact_links[0].url must be an absolute HTTPS URL"],
   "malformed contact link URL path" => ["url: https://docs.fideslayer.com", "url: https://docs.fideslayer.com/%zz", "contact_links[0].url must be an absolute HTTPS URL"],
