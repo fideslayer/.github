@@ -1538,3 +1538,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "default-port duplicate contact link URL: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "#{File.read(config_path)}\n  - name: Leading-zero default-port duplicate documentation\n    url: https://docs.fideslayer.com:0443\n    about: The same destination with a leading-zero HTTPS default port.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "leading-zero default-port duplicate contact link URL: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com/"
+  abort "leading-zero default-port duplicate contact link URL: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "leading-zero default-port duplicate contact link URL: rejected"
