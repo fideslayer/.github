@@ -1875,3 +1875,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "uppercase HTTPS contact link URL: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Dotted IPv4-mapped IPv6 documentation\n    url: https://[::ffff:192.0.2.1]\n    about: First representation.\n  - name: Hexadecimal IPv4-mapped IPv6 documentation\n    url: https://[::ffff:c000:201]\n    about: Same destination.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "equivalent IPv4-mapped IPv6 contact link URLs: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://[::ffff:192.0.2.1]/"
+  abort "equivalent IPv4-mapped IPv6 contact link URLs: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "equivalent IPv4-mapped IPv6 contact link URLs: rejected"
