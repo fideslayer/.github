@@ -1940,3 +1940,47 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "default-port duplicate IPv6 contact link URL: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    <<~YAML
+      #{File.read(form_path)}
+        - type: input
+          id: scalar_attributes
+          attributes: not a mapping
+    YAML
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "scalar body entry attributes: validator accepted a non-mapping attributes value" if status.success?
+  abort "scalar body entry attributes: validator crashed instead of reporting an error\n#{output}" if output.include?("(TypeError)")
+  expected_errors = ["\"input\" entry attributes must be a mapping", "is missing an attribute label"]
+  missing_errors = expected_errors.reject { |expected_error| output.include?(expected_error) }
+  abort "scalar body entry attributes: missing expected errors\n#{output}" unless missing_errors.empty?
+end
+
+puts "scalar body entry attributes: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: markdown\n    attributes:\n      value: |\n        Please remove secrets and personal data before submitting.",
+      "type: markdown\n    attributes: not a mapping"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "scalar markdown entry attributes: validator accepted a non-mapping attributes value" if status.success?
+  abort "scalar markdown entry attributes: validator crashed instead of reporting an error\n#{output}" if output.include?("(TypeError)")
+  expected_errors = ["\"markdown\" entry attributes must be a mapping", "markdown entry value must be a non-empty string"]
+  missing_errors = expected_errors.reject { |expected_error| output.include?(expected_error) }
+  abort "scalar markdown entry attributes: missing expected errors\n#{output}" unless missing_errors.empty?
+end
+
+puts "scalar markdown entry attributes: rejected"

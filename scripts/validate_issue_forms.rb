@@ -273,7 +273,7 @@ FORM_FILES.each do |path|
       end
     end
     if type == "markdown"
-      value = item.dig("attributes", "value")
+      value = attributes.is_a?(Hash) ? attributes["value"] : nil
       errors << "markdown entry value must be a non-empty string" unless value.is_a?(String) && !value.strip.empty?
       errors << "markdown entries must not define ids" if item.key?("id")
       errors << "markdown entries must not define validations" if item.key?("validations")
@@ -285,7 +285,7 @@ FORM_FILES.each do |path|
     if id.is_a?(String) && !id.strip.empty? && !/\A[A-Za-z0-9_-]+\z/.match?(id)
       errors << "#{id.inspect} entry id must contain only alphanumeric characters, hyphens, or underscores"
     end
-    label = item.dig("attributes", "label")
+    label = attributes.is_a?(Hash) ? attributes["label"] : nil
     errors << "#{id.inspect} is missing an attribute label" unless label.is_a?(String) && !label.strip.empty?
 
     if type == "dropdown"
@@ -307,7 +307,7 @@ FORM_FILES.each do |path|
     end
 
     if type == "checkboxes"
-      options = item.dig("attributes", "options")
+      options = attributes.is_a?(Hash) ? attributes["options"] : nil
       option_labels = options.select { |option| option.is_a?(Hash) }.map { |option| option["label"] } if options.is_a?(Array)
       valid_options = options.is_a?(Array) && options.any? &&
         options.all? { |option| option.is_a?(Hash) && option["label"].is_a?(String) && !option["label"].strip.empty? } &&
