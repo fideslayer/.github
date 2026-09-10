@@ -246,7 +246,8 @@ FORM_FILES.each do |path|
     end
   end
 
-  ids = form.fetch("body", []).each_with_object([]) do |item, collected_ids|
+  body_entries = form["body"].is_a?(Array) ? form["body"] : []
+  ids = body_entries.each_with_object([]) do |item, collected_ids|
     unless item.is_a?(Hash)
       errors << "body entries must be mappings"
       next
