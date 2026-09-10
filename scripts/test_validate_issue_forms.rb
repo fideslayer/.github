@@ -1082,6 +1082,17 @@ puts "equivalent IPv6 contact link URLs: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(config_path, File.read(config_path).sub("https://docs.fideslayer.com", "https://192.0.2.1"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "IPv4 contact link URL: validator rejected a supported IPv4 host\n#{output}" unless status.success?
+end
+
+puts "IPv4 contact link URL: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
