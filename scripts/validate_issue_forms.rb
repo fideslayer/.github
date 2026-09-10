@@ -112,6 +112,7 @@ end
 
 def valid_contact_link_host?(host)
   return false if host.delete(".").empty? || host.start_with?(".") || host.include?("..")
+  return false if host.delete_suffix(".").length > 253
 
   begin
     ip_address = IPAddr.new(host)
