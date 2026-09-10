@@ -783,6 +783,20 @@ puts "overlong contact link host: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   config_path = File.join(directory, CONFIG_PATH)
+  hostname = "a" * 64
+  File.write(config_path, File.read(config_path).sub("https://docs.fideslayer.com", "https://#{hostname}.com"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "overlong contact link label: validator accepted a hostname label longer than 63 characters" if status.success?
+  expected_error = "contact_links[0].url must be an absolute HTTPS URL"
+  abort "overlong contact link label: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "overlong contact link label: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
   File.write(config_path, "#{File.read(config_path)}unexpected: true\n")
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
