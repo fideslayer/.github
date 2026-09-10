@@ -1853,3 +1853,14 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "trailing dot-segment duplicate contact link URL: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(config_path, File.read(config_path).sub("https://docs.fideslayer.com", "HTTPS://docs.fideslayer.com"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "uppercase HTTPS contact link URL: validator rejected a case-insensitive HTTPS scheme\n#{output}" unless status.success?
+end
+
+puts "uppercase HTTPS contact link URL: accepted"
