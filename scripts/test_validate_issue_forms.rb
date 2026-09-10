@@ -783,6 +783,19 @@ puts "overlong contact link host: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   config_path = File.join(directory, CONFIG_PATH)
+  hostname = ["a" * 63, "b" * 63, "c" * 63, "d" * 61].join(".")
+  abort "maximum contact link host: expected a 253-character hostname" unless hostname.length == 253
+  File.write(config_path, File.read(config_path).sub("https://docs.fideslayer.com", "https://#{hostname}"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "maximum contact link host: validator rejected a valid 253-character hostname\n#{output}" unless status.success?
+end
+
+puts "maximum contact link host: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
   hostname = "a" * 64
   File.write(config_path, File.read(config_path).sub("https://docs.fideslayer.com", "https://#{hostname}.com"))
 
