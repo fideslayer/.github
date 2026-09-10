@@ -796,6 +796,19 @@ puts "maximum contact link host: accepted"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   config_path = File.join(directory, CONFIG_PATH)
+  hostname_label = "a" * 63
+  abort "maximum contact link label: expected a 63-character hostname label" unless hostname_label.length == 63
+  File.write(config_path, File.read(config_path).sub("https://docs.fideslayer.com", "https://#{hostname_label}.com"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "maximum contact link label: validator rejected a valid 63-character hostname label\n#{output}" unless status.success?
+end
+
+puts "maximum contact link label: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
   hostname = "a" * 64
   File.write(config_path, File.read(config_path).sub("https://docs.fideslayer.com", "https://#{hostname}.com"))
 
