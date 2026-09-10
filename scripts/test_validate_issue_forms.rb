@@ -1653,3 +1653,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "percent-escape case duplicate contact link path: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Documentation\n    url: https://docs.fideslayer.com\n    about: First link.\n  - name: Case-variant documentation\n    url: https://DOCS.FIDESLAYER.COM\n    about: Same destination with a case-variant host.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "case-variant duplicate contact link host: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com/"
+  abort "case-variant duplicate contact link host: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "case-variant duplicate contact link host: rejected"
