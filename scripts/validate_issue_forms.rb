@@ -164,7 +164,8 @@ if contact_links.is_a?(Array)
       valid_port = url.port.between?(1, 65_535)
       host = url.host.to_s
       valid_host = valid_contact_link_host?(host)
-      valid_https_url = url.is_a?(URI::HTTPS) && valid_host && url.userinfo.nil? && valid_percent_encoding && valid_port
+      raw_authority = link["url"].sub(/\A[^:]+:\/\//, "").split(/[\/?#]/, 2).first
+      valid_https_url = url.is_a?(URI::HTTPS) && valid_host && url.userinfo.nil? && !raw_authority.include?("@") && valid_percent_encoding && valid_port
     rescue URI::InvalidURIError
       valid_https_url = false
     end
