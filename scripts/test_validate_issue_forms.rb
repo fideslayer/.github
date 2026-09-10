@@ -771,6 +771,17 @@ puts "non-array contact links: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   config_path = File.join(directory, CONFIG_PATH)
+  File.write(config_path, "blank_issues_enabled: false\ncontact_links: []\n")
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "empty contact links: validator rejected a valid issue template configuration\n#{output}" unless status.success?
+end
+
+puts "empty contact links: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
   hostname = Array.new(4, "a" * 63).join(".")
   File.write(config_path, File.read(config_path).sub("https://docs.fideslayer.com", "https://#{hostname}"))
 
