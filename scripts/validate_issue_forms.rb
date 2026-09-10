@@ -71,6 +71,14 @@ def canonical_percent_encoding(component)
 end
 
 
+def canonical_contact_link_host(host)
+  ip_address = IPAddr.new(host)
+  ip_address.ipv6? ? "[#{ip_address}]" : host
+rescue IPAddr::InvalidAddressError
+  host
+end
+
+
 def remove_dot_segments(path)
   segments = []
   path.split("/", -1).each do |segment|
@@ -94,7 +102,7 @@ end
 def canonical_contact_link_url(url)
   url.query = nil if url.query == ""
   url.fragment = nil if url.fragment == ""
-  url.host = url.host.delete_suffix(".")
+  url.host = canonical_contact_link_host(url.host.delete_suffix("."))
   url.path = remove_dot_segments(canonical_percent_encoding(url.path))
   url.query = canonical_percent_encoding(url.query) if url.query
   url.fragment = canonical_percent_encoding(url.fragment) if url.fragment

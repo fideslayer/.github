@@ -999,6 +999,22 @@ puts "encoded-unreserved duplicate contact link URL: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Compressed IPv6 documentation\n    url: https://[2001:db8::1]\n    about: First representation.\n  - name: Expanded IPv6 documentation\n    url: https://[2001:0db8:0:0:0:0:0:1]\n    about: Same IPv6 destination.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "equivalent IPv6 contact link URLs: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://[2001:db8::1]/"
+  abort "equivalent IPv6 contact link URLs: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "equivalent IPv6 contact link URLs: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
