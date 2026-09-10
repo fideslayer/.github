@@ -1580,6 +1580,20 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   config_path = File.join(directory, CONFIG_PATH)
   File.write(
     config_path,
+    File.read(config_path).sub("url: https://docs.fideslayer.com", "url: https://docs.fideslayer.com:65535")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "maximum contact link port: validator rejected a valid HTTPS URL\n#{output}" unless status.success?
+end
+
+puts "maximum contact link port: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
     File.read(config_path).sub("url: https://docs.fideslayer.com", "url: https://docs.fideslayer.com#fragment=%zz")
   )
 
