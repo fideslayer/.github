@@ -114,7 +114,8 @@ def valid_contact_link_host?(host)
   return false if host.delete(".").empty? || host.start_with?(".") || host.include?("..")
 
   begin
-    return true if IPAddr.new(host).ipv4? || IPAddr.new(host).ipv6?
+    ip_address = IPAddr.new(host)
+    return true if ip_address.ipv4? || ip_address.ipv6?
   rescue IPAddr::InvalidAddressError
     return false if host.match?(/\A[0-9.]+\z/)
   end
