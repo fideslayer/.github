@@ -1891,3 +1891,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "equivalent IPv4-mapped IPv6 contact link URLs: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Encoded slash fragment documentation\n    url: https://docs.fideslayer.com/guide#%2Foverview\n    about: First link.\n  - name: Lowercase encoded slash fragment documentation\n    url: https://docs.fideslayer.com/guide#%2foverview\n    about: Same destination with a lowercase percent escape in the fragment.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "percent-escape case duplicate contact link fragment: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com/guide#%2Foverview"
+  abort "percent-escape case duplicate contact link fragment: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "percent-escape case duplicate contact link fragment: rejected"
