@@ -1258,6 +1258,17 @@ puts "short form name: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub("name: Bug report", "name: Bugs"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "minimum-length form name: validator rejected a form name with four characters\n#{output}" unless status.success?
+end
+
+puts "minimum-length form name: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("labels:\n  - bug", "labels: 1"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
