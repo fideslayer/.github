@@ -1626,6 +1626,22 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   config_path = File.join(directory, CONFIG_PATH)
   File.write(
     config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Encoded slash documentation\n    url: https://docs.fideslayer.com/guide?section=%2Foverview\n    about: First link.\n  - name: Lowercase encoded slash documentation\n    url: https://docs.fideslayer.com/guide?section=%2foverview\n    about: Same destination with a lowercase percent escape.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "percent-escape case duplicate contact link query: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com/guide?section=%2Foverview"
+  abort "percent-escape case duplicate contact link query: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "percent-escape case duplicate contact link query: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
     File.read(config_path).sub("url: https://docs.fideslayer.com", "url: https://docs.fideslayer.com:99999")
   )
 
