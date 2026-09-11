@@ -1548,6 +1548,23 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior\n      description: What did you expect to happen?",
+      "type: checkboxes\n    id: expected\n    attributes:\n      label: Confirmation\n      description: Select every applicable confirmation.\n      options:\n        - label: I have checked the expected behavior\n          required: true"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "required checkbox description: validator rejected a supported checkbox configuration\n#{output}" unless status.success?
+end
+
+puts "required checkbox description: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
     File.read(form_path).sub("placeholder: e.g. fideslayer/web", "placeholder: true")
   )
 
