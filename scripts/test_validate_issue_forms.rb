@@ -2279,3 +2279,19 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "mixed encoded dot-segment duplicate contact link URL: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Encoded octet documentation\n    url: https://docs.fideslayer.com/guides/%FF\n    about: First link.\n  - name: Lowercase encoded octet documentation\n    url: https://docs.fideslayer.com/guides/%ff\n    about: Same destination with a lowercase percent escape.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "percent-encoded octet duplicate contact link URL: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com/guides/%FF"
+  abort "percent-encoded octet duplicate contact link URL: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "percent-encoded octet duplicate contact link URL: rejected"
