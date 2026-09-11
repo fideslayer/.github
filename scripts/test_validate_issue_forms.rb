@@ -1560,6 +1560,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
+    File.read(form_path).sub(
+      "label: Expected behavior",
+      "label: Expected behavior\n      render: \"\""
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "empty textarea render: validator accepted an empty rendering mode" if status.success?
+  expected_error = "textarea render must be a non-empty string"
+  abort "empty textarea render: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "empty textarea render: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
     <<~YAML
       #{File.read(form_path)}
         - type: checkboxes
