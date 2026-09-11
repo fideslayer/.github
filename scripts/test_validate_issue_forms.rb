@@ -282,6 +282,34 @@ puts "working-directory independence: accepted"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  template_directory = File.join(directory, ".github", "ISSUE_TEMPLATE")
+  File.symlink("bug_report.yml", File.join(template_directory, "duplicate.yml"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "symbolic issue form: validator accepted a linked template" if status.success?
+  expected_error = "duplicate.yml: symbolic links are not allowed"
+  abort "symbolic issue form: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "symbolic issue form: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  template_directory = File.join(directory, ".github", "ISSUE_TEMPLATE")
+  config_path = File.join(template_directory, "config.yml")
+  File.rename(config_path, File.join(template_directory, "config-target.yml"))
+  File.symlink("config-target.yml", config_path)
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "symbolic issue form configuration: validator accepted a linked configuration" if status.success?
+  expected_error = "config.yml: symbolic links are not allowed"
+  abort "symbolic issue form configuration: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "symbolic issue form configuration: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("type: input", "type: [input"))
 

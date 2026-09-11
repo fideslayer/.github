@@ -44,6 +44,7 @@ TEXT_ATTRIBUTE_KEYS = {
 
 abort "No issue forms found." if FORM_FILES.empty?
 abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
+abort "#{CONFIG_PATH}: symbolic links are not allowed" if File.symlink?(CONFIG_PATH)
 
 
 def duplicate_mapping_keys(node)
@@ -204,6 +205,8 @@ puts "#{CONFIG_PATH}: valid"
 
 form_names = []
 FORM_FILES.each do |path|
+  abort "#{path}: symbolic links are not allowed" if File.symlink?(path)
+
   form = load_yaml(path)
   errors = []
 
