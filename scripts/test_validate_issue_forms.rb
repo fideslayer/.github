@@ -584,6 +584,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
     form_path,
     File.read(form_path).sub(
       "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n      multiple: 1"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "numeric dropdown multiple: validator accepted an invalid setting" if status.success?
+  expected_error = "dropdown multiple must be a boolean"
+  abort "numeric dropdown multiple: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "numeric dropdown multiple: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
       "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n      multiple: false"
     )
   )
