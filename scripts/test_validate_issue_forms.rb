@@ -44,6 +44,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
     form_path,
     File.read(form_path).sub(
       "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: checkboxes\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - label: I have checked the expected behavior\n          required: 1"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "numeric checkbox required option: validator accepted an invalid requirement" if status.success?
+  expected_error = "checkbox option required must be a boolean"
+  abort "numeric checkbox required option: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "numeric checkbox required option: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
       "type: checkboxes\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - label: I have checked the expected behavior\n          unexpected: true"
     )
   )
