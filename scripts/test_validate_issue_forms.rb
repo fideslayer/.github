@@ -1462,6 +1462,23 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
+    "name: Bug report\ndescription: Report a reproducible problem\ntitle: \"[Bug]: \"\nbody:\n  - true\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-mapping body entry: validator accepted an invalid issue form" if status.success?
+  expected_error = "body entries must be mappings"
+  abort "non-mapping body entry: missing expected error\n#{output}" unless output.include?(expected_error)
+  abort "non-mapping body entry: validator crashed\n#{output}" if output.include?("NoMethodError")
+end
+
+puts "non-mapping body entry: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
     File.read(form_path).sub(
       "label: Expected behavior",
       "label: Expected behavior\n      render: true"
