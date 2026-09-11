@@ -1649,6 +1649,37 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
+    File.read(form_path).sub("placeholder: e.g. fideslayer/web", "placeholder: e.g. fideslayer/web\n      value: \"\"")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "empty-string input value: validator rejected a valid default value\n#{output}" unless status.success?
+end
+
+puts "empty-string input value: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "label: Expected behavior",
+      "label: Expected behavior\n      value: \"\""
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "empty-string textarea value: validator rejected a valid default value\n#{output}" unless status.success?
+end
+
+puts "empty-string textarea value: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
     File.read(form_path)
       .sub("type: textarea\n    id: expected", "type: upload\n    id: expected")
       .sub(
