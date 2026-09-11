@@ -5,6 +5,15 @@ require "uri"
 require "ipaddr"
 require "yaml"
 
+USAGE = "Usage: ruby scripts/validate_issue_forms.rb".freeze
+
+if ARGV == ["--help"] || ARGV == ["-h"]
+  puts USAGE
+  exit
+end
+
+abort USAGE unless ARGV.empty?
+
 repository_root = if File.directory?(File.join(Dir.pwd, ".github", "ISSUE_TEMPLATE"))
                     Dir.pwd
                   else
