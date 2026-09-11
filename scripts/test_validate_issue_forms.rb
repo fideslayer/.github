@@ -900,6 +900,19 @@ puts "unknown configuration key: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(config_path, "#{File.read(config_path)}1: true\n")
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-string configuration key: validator accepted an unsupported setting" if status.success?
+  expected_error = "contains unknown keys: 1"
+  abort "non-string configuration key: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-string configuration key: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
   File.write(form_path, "#{File.read(form_path)}unexpected: true\n")
 
