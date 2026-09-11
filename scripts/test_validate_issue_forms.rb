@@ -310,6 +310,37 @@ puts "symbolic issue form configuration: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  template_directory = File.join(directory, ".github", "ISSUE_TEMPLATE")
+  nested_directory = File.join(directory, "nested-target")
+  FileUtils.mkdir(nested_directory)
+  FileUtils.cp(File.join(template_directory, "bug_report.yml"), File.join(nested_directory, "nested.yml"))
+  File.symlink(nested_directory, File.join(template_directory, "nested"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "symlinked nested issue form directory: validator accepted a linked directory" if status.success?
+  expected_error = "nested: symbolic links are not allowed"
+  abort "symlinked nested issue form directory: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "symlinked nested issue form directory: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  template_directory = File.join(directory, ".github", "ISSUE_TEMPLATE")
+  real_template_directory = File.join(directory, "real-template")
+  FileUtils.mv(template_directory, real_template_directory)
+  File.symlink(real_template_directory, template_directory)
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "symbolic issue template directory: validator accepted a linked directory" if status.success?
+  expected_error = "ISSUE_TEMPLATE: symbolic links are not allowed"
+  abort "symbolic issue template directory: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "symbolic issue template directory: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("type: input", "type: [input"))
 

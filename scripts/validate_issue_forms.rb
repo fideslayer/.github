@@ -42,6 +42,22 @@ TEXT_ATTRIBUTE_KEYS = {
   "textarea" => %w[label description placeholder value render]
 }.freeze
 
+def find_symlink_within(directory)
+  Dir.children(directory).sort.each do |entry|
+    path = File.join(directory, entry)
+    return path if File.symlink?(path)
+    next unless File.directory?(path)
+
+    nested_symlink = find_symlink_within(path)
+    return nested_symlink if nested_symlink
+  end
+  nil
+end
+
+abort "#{TEMPLATE_DIRECTORY}: symbolic links are not allowed" if File.symlink?(TEMPLATE_DIRECTORY)
+symlinked_template_path = find_symlink_within(TEMPLATE_DIRECTORY)
+abort "#{symlinked_template_path}: symbolic links are not allowed" if symlinked_template_path
+
 abort "No issue forms found." if FORM_FILES.empty?
 abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
 abort "#{CONFIG_PATH}: symbolic links are not allowed" if File.symlink?(CONFIG_PATH)
