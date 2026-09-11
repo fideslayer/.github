@@ -799,6 +799,17 @@ puts "percent-encoded contact link fragment: accepted"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   config_path = File.join(directory, CONFIG_PATH)
+  File.write(config_path, File.read(config_path).sub("https://docs.fideslayer.com", "https://docs.fideslayer.com/%FF"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "percent-encoded contact link octet: validator rejected a valid URL\n#{output}" unless status.success?
+end
+
+puts "percent-encoded contact link octet: accepted"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
   File.write(config_path, "blank_issues_enabled: false\ncontact_links: documentation\n")
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
