@@ -913,6 +913,25 @@ puts "unknown input attribute key: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      placeholder: e.g. stable\n      options:\n        - stable"
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "input-only attribute key on dropdown: validator accepted an unsupported setting" if status.success?
+  expected_error = "dropdown entry attributes contain unknown keys: placeholder"
+  abort "input-only attribute key on dropdown: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "input-only attribute key on dropdown: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   config_path = File.join(directory, CONFIG_PATH)
   File.write(config_path, "contact_links: []\n")
 
