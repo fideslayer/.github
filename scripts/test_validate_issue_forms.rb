@@ -120,6 +120,19 @@ puts "invalid projects value: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects: fideslayer/0"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "zero project number: validator accepted an invalid project reference" if status.success?
+  expected_error = "projects must be a non-empty PROJECT-OWNER/PROJECT-NUMBER string or array"
+  abort "zero project number: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "zero project number: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nprojects: fideslayer/1"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
