@@ -10,6 +10,12 @@ VALIDATOR_PATH = File.join(REPOSITORY_ROOT, "scripts", "validate_issue_forms.rb"
 FORM_PATH = File.join(".github", "ISSUE_TEMPLATE", "bug_report.yml").freeze
 CONFIG_PATH = File.join(".github", "ISSUE_TEMPLATE", "config.yml").freeze
 
+output, status = Open3.capture2e("ruby", VALIDATOR_PATH, "--help")
+abort "validator help: expected success\n#{output}" unless status.success?
+abort "validator help: missing usage\n#{output}" unless output == "Usage: ruby scripts/validate_issue_forms.rb\n"
+
+puts "validator help: accepted"
+
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
