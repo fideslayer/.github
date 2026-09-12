@@ -2339,3 +2339,15 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "root dot-segment duplicate contact link URL: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  FileUtils.rm(File.join(directory, CONFIG_PATH))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "missing configuration: validator accepted incomplete issue templates" if status.success?
+  expected_error = "config.yml: missing required issue template configuration"
+  abort "missing configuration: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "missing configuration: rejected"
