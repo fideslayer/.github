@@ -2311,3 +2311,20 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "percent-encoded octet duplicate contact link query: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  File.write(
+    config_path,
+    "blank_issues_enabled: false\ncontact_links:\n  - name: Root dot-segment documentation\n    url: https://docs.fideslayer.com/%2e%2e/a\n    about: First link.\n  - name: Root documentation\n    url: https://docs.fideslayer.com/a\n    about: Same destination after removing a root-level encoded dot segment.\n"
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "root dot-segment duplicate contact link URL: validator crashed instead of reporting an error\n#{output}" if output.include?("(URI::InvalidComponentError)")
+  abort "root dot-segment duplicate contact link URL: validator accepted redundant routing" if status.success?
+  expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com/a"
+  abort "root dot-segment duplicate contact link URL: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "root dot-segment duplicate contact link URL: rejected"
