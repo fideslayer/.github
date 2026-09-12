@@ -112,7 +112,7 @@ def remove_dot_segments(path)
     when "."
       next
     when ".."
-      segments.pop unless segments.empty?
+      segments.pop unless segments.empty? || segments == [""]
     else
       segments << segment
     end
