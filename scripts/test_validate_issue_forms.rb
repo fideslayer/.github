@@ -340,6 +340,17 @@ end
 puts "symbolic issue template directory: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
+  File.symlink(File.join(REPOSITORY_ROOT, ".github"), File.join(directory, ".github"))
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "symbolic .github directory: validator accepted a linked parent directory" if status.success?
+  expected_error = ".github: symbolic links are not allowed"
+  abort "symbolic .github directory: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "symbolic .github directory: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("type: input", "type: [input"))

@@ -19,7 +19,8 @@ repository_root = if File.directory?(File.join(Dir.pwd, ".github", "ISSUE_TEMPLA
                   else
                     File.expand_path("..", __dir__)
                   end
-TEMPLATE_DIRECTORY = File.join(repository_root, ".github", "ISSUE_TEMPLATE").freeze
+GITHUB_DIRECTORY = File.join(repository_root, ".github").freeze
+TEMPLATE_DIRECTORY = File.join(GITHUB_DIRECTORY, "ISSUE_TEMPLATE").freeze
 CONFIG_PATH = File.join(TEMPLATE_DIRECTORY, "config.yml").freeze
 FORM_FILES = Dir[File.join(TEMPLATE_DIRECTORY, "*.{yml,yaml}")].reject do |path|
   File.basename(path) == "config.yml"
@@ -54,6 +55,7 @@ def find_symlink_within(directory)
   nil
 end
 
+abort "#{GITHUB_DIRECTORY}: symbolic links are not allowed" if File.symlink?(GITHUB_DIRECTORY)
 abort "#{TEMPLATE_DIRECTORY}: symbolic links are not allowed" if File.symlink?(TEMPLATE_DIRECTORY)
 symlinked_template_path = find_symlink_within(TEMPLATE_DIRECTORY)
 abort "#{symlinked_template_path}: symbolic links are not allowed" if symlinked_template_path
