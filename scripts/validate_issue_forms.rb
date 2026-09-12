@@ -55,6 +55,7 @@ def find_symlink_within(directory)
 end
 
 abort "#{TEMPLATE_DIRECTORY}: symbolic links are not allowed" if File.symlink?(TEMPLATE_DIRECTORY)
+abort "#{TEMPLATE_DIRECTORY}: missing issue template directory" unless File.directory?(TEMPLATE_DIRECTORY)
 symlinked_template_path = find_symlink_within(TEMPLATE_DIRECTORY)
 abort "#{symlinked_template_path}: symbolic links are not allowed" if symlinked_template_path
 
