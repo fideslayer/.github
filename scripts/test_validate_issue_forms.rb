@@ -4,6 +4,7 @@
 require "fileutils"
 require "open3"
 require "tmpdir"
+require "timeout"
 
 REPOSITORY_ROOT = File.expand_path("..", __dir__).freeze
 VALIDATOR_PATH = File.join(REPOSITORY_ROOT, "scripts", "validate_issue_forms.rb").freeze
@@ -2365,3 +2366,18 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "missing configuration: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  fifo_path = File.join(directory, ".github", "ISSUE_TEMPLATE", "untrusted.yml")
+  File.mkfifo(fifo_path)
+
+  output, status = Timeout.timeout(5) do
+    Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  end
+  abort "non-regular issue form: validator accepted a FIFO" if status.success?
+  expected_error = "untrusted.yml: must be a regular file"
+  abort "non-regular issue form: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-regular issue form: rejected"

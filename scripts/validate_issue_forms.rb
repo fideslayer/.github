@@ -224,6 +224,7 @@ puts "#{CONFIG_PATH}: valid"
 form_names = []
 FORM_FILES.each do |path|
   abort "#{path}: symbolic links are not allowed" if File.symlink?(path)
+  abort "#{path}: must be a regular file" unless File.file?(path)
 
   form = load_yaml(path)
   errors = []
