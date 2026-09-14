@@ -156,6 +156,11 @@ def valid_contact_link_host?(host)
 end
 
 
+def visible_string?(value)
+  value.is_a?(String) && !value.delete("\u200B\u200C\u200D\u2060\uFEFF").strip.empty?
+end
+
+
 config = load_yaml(CONFIG_PATH)
 abort "#{CONFIG_PATH}: must contain a YAML mapping" unless config.is_a?(Hash)
 
@@ -319,7 +324,7 @@ FORM_FILES.each do |path|
       errors << "#{id.inspect} entry id must contain only alphanumeric characters, hyphens, or underscores"
     end
     label = attributes.is_a?(Hash) ? attributes["label"] : nil
-    errors << "#{id.inspect} is missing an attribute label" unless label.is_a?(String) && !label.strip.empty?
+    errors << "#{id.inspect} is missing an attribute label" unless visible_string?(label)
 
     if type == "dropdown"
       attributes = item["attributes"]
