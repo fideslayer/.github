@@ -119,6 +119,7 @@ CASES = {
   "non-string form label" => ["  - bug", "  - 1", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "non-string form id" => ["id: repository", "id: 1", "entry id must be a non-empty string"],
   "whitespace attribute label" => ["label: Affected repository", "label: '   '", "is missing an attribute label"],
+  "zero-width attribute label" => ["label: Affected repository", "label: \"\\u200B\"", "is missing an attribute label"],
   "non-string form assignees" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: 1", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
   "empty scalar assignees" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: \"\"", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
   "whitespace scalar assignees" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: \"   \"", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
