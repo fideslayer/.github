@@ -61,8 +61,9 @@ symlinked_template_path = find_symlink_within(TEMPLATE_DIRECTORY)
 abort "#{symlinked_template_path}: symbolic links are not allowed" if symlinked_template_path
 
 abort "No issue forms found." if FORM_FILES.empty?
-abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
+abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.exist?(CONFIG_PATH) || File.symlink?(CONFIG_PATH)
 abort "#{CONFIG_PATH}: symbolic links are not allowed" if File.symlink?(CONFIG_PATH)
+abort "#{CONFIG_PATH}: must be a regular file" unless File.file?(CONFIG_PATH)
 
 
 def duplicate_mapping_keys(node)
