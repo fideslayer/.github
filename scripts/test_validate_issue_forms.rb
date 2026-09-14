@@ -2369,6 +2369,22 @@ puts "missing configuration: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  config_path = File.join(directory, CONFIG_PATH)
+  FileUtils.rm(config_path)
+  File.mkfifo(config_path)
+
+  output, status = Timeout.timeout(5) do
+    Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  end
+  abort "non-regular configuration: validator accepted a FIFO" if status.success?
+  expected_error = "config.yml: must be a regular file"
+  abort "non-regular configuration: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-regular configuration: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   fifo_path = File.join(directory, ".github", "ISSUE_TEMPLATE", "untrusted.yml")
   File.mkfifo(fifo_path)
 
