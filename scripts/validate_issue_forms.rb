@@ -184,11 +184,12 @@ if contact_links.is_a?(Array)
     unless unknown_link_keys.empty?
       config_errors << "contact_links[#{index}] contains unknown keys: #{unknown_link_keys.join(', ')}"
     end
-    %w[name url about].each do |field|
-      config_errors << "contact_links[#{index}].#{field} must be a non-empty string" unless link[field].is_a?(String) && !link[field].strip.empty?
+    %w[name about].each do |field|
+      config_errors << "contact_links[#{index}].#{field} must be a non-empty string" unless visible_string?(link[field])
     end
+    config_errors << "contact_links[#{index}].url must be a non-empty string" unless link["url"].is_a?(String) && !link["url"].strip.empty?
 
-    contact_link_names << link["name"] if link["name"].is_a?(String) && !link["name"].strip.empty?
+    contact_link_names << link["name"] if visible_string?(link["name"])
 
     next unless link["url"].is_a?(String) && !link["url"].strip.empty?
 
