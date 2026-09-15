@@ -245,7 +245,7 @@ FORM_FILES.each do |path|
     errors << "missing #{field.inspect}" unless visible_string?(form[field])
   end
   if form.key?("type")
-    errors << "type must be a non-empty string" unless form["type"].is_a?(String) && !form["type"].strip.empty?
+    errors << "type must be a non-empty string" unless visible_string?(form["type"])
   end
   if form["name"].is_a?(String) && !form["name"].strip.empty?
     errors << "name must be more than 3 characters" unless form["name"].strip.length > 3
