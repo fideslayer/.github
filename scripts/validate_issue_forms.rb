@@ -42,6 +42,7 @@ TEXT_ATTRIBUTE_KEYS = {
   "input" => %w[label description placeholder value],
   "textarea" => %w[label description placeholder value render]
 }.freeze
+INVISIBLE_TEXT_CHARACTERS = "\u061C\u200B\u200C\u200D\u200E\u200F\u202A\u202B\u202C\u202D\u202E\u2060\u2066\u2067\u2068\u2069\uFEFF".freeze
 
 def find_symlink_within(directory)
   Dir.children(directory).sort.each do |entry|
@@ -157,7 +158,7 @@ end
 
 
 def visible_string?(value)
-  value.is_a?(String) && !value.delete("\u200B\u200C\u200D\u2060\uFEFF").strip.empty?
+  value.is_a?(String) && !value.delete(INVISIBLE_TEXT_CHARACTERS).strip.empty?
 end
 
 
