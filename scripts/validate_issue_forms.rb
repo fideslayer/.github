@@ -276,8 +276,8 @@ FORM_FILES.each do |path|
   end
   if form.key?("assignees")
     assignees = form["assignees"]
-    valid_assignees = assignees.is_a?(String) && !assignees.strip.empty? && assignees.split(",", -1).all? { |assignee| !assignee.strip.empty? }
-    valid_assignees ||= assignees.is_a?(Array) && assignees.any? && assignees.all? { |assignee| assignee.is_a?(String) && !assignee.strip.empty? }
+    valid_assignees = assignees.is_a?(String) && visible_string?(assignees) && assignees.split(",", -1).all? { |assignee| visible_string?(assignee) }
+    valid_assignees ||= assignees.is_a?(Array) && assignees.any? && assignees.all? { |assignee| visible_string?(assignee) }
     errors << "assignees must be an array of non-empty strings or a non-empty comma-delimited string" unless valid_assignees
     normalized_assignees = assignees.is_a?(String) ? assignees.split(",", -1) : assignees
     if valid_assignees && normalized_assignees.map { |assignee| assignee.strip.downcase }.uniq.length != normalized_assignees.length
