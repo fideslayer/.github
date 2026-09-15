@@ -112,9 +112,12 @@ puts "required checkbox option: accepted"
 
 CASES = {
   "whitespace form name" => ["name: Bug report", "name: '   '", "missing"],
+  "zero-width form name" => ["name: Bug report", "name: \"\\u200B\\u200C\\u200D\\u2060\"", "missing"],
   "whitespace form description" => ["description: Report a reproducible problem", "description: '   '", "missing"],
+  "zero-width form description" => ["description: Report a reproducible problem", "description: \"\\u200B\"", "missing"],
   "non-string form description" => ["description: Report a reproducible problem", "description: 1", "missing"],
   "whitespace form title" => ['title: "[Bug]: "', "title: '   '", "missing"],
+  "zero-width form title" => ['title: "[Bug]: "', "title: \"\\uFEFF\"", "missing"],
   "whitespace form label" => ["  - bug", "  - '   '", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "non-string form label" => ["  - bug", "  - 1", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "non-string form id" => ["id: repository", "id: 1", "entry id must be a non-empty string"],

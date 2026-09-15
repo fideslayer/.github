@@ -241,7 +241,7 @@ FORM_FILES.each do |path|
   unknown_form_keys = form.keys - FORM_KEYS
   errors << "contains unknown keys: #{unknown_form_keys.join(', ')}" unless unknown_form_keys.empty?
   %w[name description title].each do |field|
-    errors << "missing #{field.inspect}" unless form[field].is_a?(String) && !form[field].strip.empty?
+    errors << "missing #{field.inspect}" unless visible_string?(form[field])
   end
   if form.key?("type")
     errors << "type must be a non-empty string" unless form["type"].is_a?(String) && !form["type"].strip.empty?
