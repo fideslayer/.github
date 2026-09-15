@@ -119,6 +119,7 @@ CASES = {
   "whitespace form title" => ['title: "[Bug]: "', "title: '   '", "missing"],
   "zero-width form title" => ['title: "[Bug]: "', "title: \"\\uFEFF\"", "missing"],
   "whitespace form label" => ["  - bug", "  - '   '", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
+  "zero-width form label" => ["  - bug", "  - \"\\u200B\\u200C\\u200D\\u2060\\uFEFF\"", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "non-string form label" => ["  - bug", "  - 1", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "non-string form id" => ["id: repository", "id: 1", "entry id must be a non-empty string"],
   "whitespace attribute label" => ["label: Affected repository", "label: '   '", "is missing an attribute label"],

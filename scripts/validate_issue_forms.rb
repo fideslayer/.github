@@ -256,8 +256,7 @@ FORM_FILES.each do |path|
   if form.key?("labels")
     labels = form["labels"]
     normalized_labels = labels.is_a?(String) ? labels.split(",", -1) : labels
-    valid_labels = normalized_labels.is_a?(Array) && normalized_labels.any? &&
-      normalized_labels.all? { |label| label.is_a?(String) && !label.strip.empty? }
+    valid_labels = normalized_labels.is_a?(Array) && normalized_labels.any? && normalized_labels.all? { |label| visible_string?(label) }
     errors << "labels must be an array of non-empty strings or a non-empty comma-delimited string" unless valid_labels
     if valid_labels && normalized_labels.map { |label| label.strip.downcase }.uniq.length != normalized_labels.length
       errors << "labels must contain distinct non-empty strings"
