@@ -128,6 +128,7 @@ CASES = {
   "non-string form assignees" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: 1", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
   "empty scalar assignees" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: \"\"", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
   "whitespace scalar assignees" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: \"   \"", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
+  "invisible scalar assignees" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: \"\u200B\"", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
   "empty assignee array" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: []", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
   "empty comma-delimited assignee" => ['title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: octocat,   ", "assignees must be an array of non-empty strings or a non-empty comma-delimited string"],
 }.freeze
