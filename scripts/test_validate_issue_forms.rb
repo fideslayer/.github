@@ -121,6 +121,7 @@ CASES = {
   "whitespace form label" => ["  - bug", "  - '   '", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "zero-width form label" => ["  - bug", "  - \"\\u200B\\u200C\\u200D\\u2060\\uFEFF\"", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "bidirectional form label" => ["  - bug", "  - \"\\u200E\\u2066\\u202A\"", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
+  "zero-width duplicate form label" => ["  - bug", "  - bug\n  - \"b\\u200Bug\"", "labels must contain distinct non-empty strings"],
   "non-string form label" => ["  - bug", "  - 1", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "non-string form id" => ["id: repository", "id: 1", "entry id must be a non-empty string"],
   "whitespace attribute label" => ["label: Affected repository", "label: '   '", "is missing an attribute label"],
