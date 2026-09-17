@@ -162,6 +162,11 @@ def visible_string?(value)
 end
 
 
+def normalized_visible_text(value)
+  value.delete(INVISIBLE_TEXT_CHARACTERS).strip.downcase
+end
+
+
 config = load_yaml(CONFIG_PATH)
 abort "#{CONFIG_PATH}: must contain a YAML mapping" unless config.is_a?(Hash)
 
@@ -215,7 +220,7 @@ end
 contact_link_url_counts = contact_link_urls.each_with_object(Hash.new(0)) do |url, counts|
   counts[url] += 1
 end
-duplicate_contact_link_names = contact_link_names.group_by { |name| name.strip.downcase }.values.map do |names|
+duplicate_contact_link_names = contact_link_names.group_by { |name| normalized_visible_text(name) }.values.map do |names|
   names.first if names.length > 1
 end.compact
 unless duplicate_contact_link_names.empty?
@@ -249,7 +254,7 @@ FORM_FILES.each do |path|
   end
   if form["name"].is_a?(String) && !form["name"].strip.empty?
     errors << "name must be more than 3 characters" unless form["name"].strip.length > 3
-    duplicate_name = form_names.find { |name| name.strip.casecmp?(form["name"].strip) }
+    duplicate_name = form_names.find { |name| normalized_visible_text(name) == normalized_visible_text(form["name"]) }
     errors << "contains duplicate names: #{duplicate_name}" if duplicate_name
     form_names << form["name"]
   end
@@ -259,7 +264,7 @@ FORM_FILES.each do |path|
     normalized_labels = labels.is_a?(String) ? labels.split(",", -1) : labels
     valid_labels = normalized_labels.is_a?(Array) && normalized_labels.any? && normalized_labels.all? { |label| visible_string?(label) }
     errors << "labels must be an array of non-empty strings or a non-empty comma-delimited string" unless valid_labels
-    if valid_labels && normalized_labels.map { |label| label.strip.downcase }.uniq.length != normalized_labels.length
+    if valid_labels && normalized_labels.map { |label| normalized_visible_text(label) }.uniq.length != normalized_labels.length
       errors << "labels must contain distinct non-empty strings"
     end
   end
@@ -280,7 +285,7 @@ FORM_FILES.each do |path|
     valid_assignees ||= assignees.is_a?(Array) && assignees.any? && assignees.all? { |assignee| visible_string?(assignee) }
     errors << "assignees must be an array of non-empty strings or a non-empty comma-delimited string" unless valid_assignees
     normalized_assignees = assignees.is_a?(String) ? assignees.split(",", -1) : assignees
-    if valid_assignees && normalized_assignees.map { |assignee| assignee.strip.downcase }.uniq.length != normalized_assignees.length
+    if valid_assignees && normalized_assignees.map { |assignee| normalized_visible_text(assignee) }.uniq.length != normalized_assignees.length
       errors << "assignees must contain distinct non-empty strings"
     end
   end
@@ -332,7 +337,7 @@ FORM_FILES.each do |path|
       options = attributes.is_a?(Hash) ? attributes["options"] : nil
       valid_options = options.is_a?(Array) && options.any? &&
         options.all? { |option| option.is_a?(String) && !option.strip.empty? } &&
-        options.map { |option| option.strip.downcase }.uniq.length == options.length
+        options.map { |option| normalized_visible_text(option) }.uniq.length == options.length
       errors << "#{id.inspect} dropdown options must be a non-empty array of distinct non-empty strings" unless valid_options
 
       if attributes.is_a?(Hash) && attributes.key?("default")
@@ -350,7 +355,7 @@ FORM_FILES.each do |path|
       option_labels = options.select { |option| option.is_a?(Hash) }.map { |option| option["label"] } if options.is_a?(Array)
       valid_options = options.is_a?(Array) && options.any? &&
         options.all? { |option| option.is_a?(Hash) && option["label"].is_a?(String) && !option["label"].strip.empty? } &&
-        option_labels.map { |label| label.strip.downcase }.uniq.length == option_labels.length
+        option_labels.map { |label| normalized_visible_text(label) }.uniq.length == option_labels.length
       errors << "#{id.inspect} checkbox options must be a non-empty array of mappings with distinct non-empty labels" unless valid_options
       if options.is_a?(Array)
         options.each do |option|
