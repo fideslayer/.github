@@ -318,7 +318,7 @@ FORM_FILES.each do |path|
     end
     if type == "markdown"
       value = attributes.is_a?(Hash) ? attributes["value"] : nil
-      errors << "markdown entry value must be a non-empty string" unless value.is_a?(String) && !value.strip.empty?
+      errors << "markdown entry value must be a non-empty string" unless visible_string?(value)
       errors << "markdown entries must not define ids" if item.key?("id")
       errors << "markdown entries must not define validations" if item.key?("validations")
       next

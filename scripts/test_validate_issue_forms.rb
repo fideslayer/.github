@@ -504,6 +504,22 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   form_path = File.join(directory, FORM_PATH)
   File.write(
     form_path,
+    File.read(form_path).sub("value: |\n        Please remove secrets and personal data before submitting.", "value: \"\\u200B\\u2060\"")
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "invisible markdown value: validator accepted an unusable issue form message" if status.success?
+  expected_error = "markdown entry value must be a non-empty string"
+  abort "invisible markdown value: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "invisible markdown value: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
     File.read(form_path).sub("value: |\n        Please remove secrets and personal data before submitting.", "value: true")
   )
 
