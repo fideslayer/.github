@@ -90,6 +90,8 @@ def load_yaml(path)
   YAML.safe_load(contents, permitted_classes: [], aliases: false)
 rescue Psych::Exception => error
   abort "#{path}: invalid YAML: #{error.message}"
+rescue Errno::EACCES
+  abort "#{path}: permission denied"
 end
 
 
