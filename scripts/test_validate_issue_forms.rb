@@ -368,6 +368,24 @@ puts "unreadable issue form directory: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.chmod(0o000, form_path)
+
+  begin
+    output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+    abort "unreadable issue form file: validator accepted an unreadable file" if status.success?
+    abort "unreadable issue form file: leaked a Ruby backtrace\n#{output}" if output.include?(".rb:")
+    expected_error = "bug_report.yml: permission denied"
+    abort "unreadable issue form file: missing expected error\n#{output}" unless output.include?(expected_error)
+  ensure
+    File.chmod(0o600, form_path)
+  end
+end
+
+puts "unreadable issue form file: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   template_directory = File.join(directory, ".github", "ISSUE_TEMPLATE")
   real_template_directory = File.join(directory, "real-template")
   FileUtils.mv(template_directory, real_template_directory)
