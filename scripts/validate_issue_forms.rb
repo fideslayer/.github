@@ -54,6 +54,8 @@ def find_symlink_within(directory)
     return nested_symlink if nested_symlink
   end
   nil
+rescue Errno::EACCES
+  abort "#{directory}: permission denied"
 end
 
 abort "#{GITHUB_DIRECTORY}: symbolic links are not allowed" if File.symlink?(GITHUB_DIRECTORY)
