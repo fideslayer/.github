@@ -349,6 +349,25 @@ puts "symlinked nested issue form directory: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  unreadable_directory = File.join(directory, ".github", "ISSUE_TEMPLATE", "unreadable")
+  FileUtils.mkdir(unreadable_directory)
+  File.chmod(0o000, unreadable_directory)
+
+  begin
+    output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+    abort "unreadable issue form directory: validator accepted an unreadable directory" if status.success?
+    abort "unreadable issue form directory: leaked a Ruby backtrace\n#{output}" if output.include?(".rb:")
+    expected_error = "unreadable: permission denied"
+    abort "unreadable issue form directory: missing expected error\n#{output}" unless output.include?(expected_error)
+  ensure
+    File.chmod(0o700, unreadable_directory)
+  end
+end
+
+puts "unreadable issue form directory: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   template_directory = File.join(directory, ".github", "ISSUE_TEMPLATE")
   real_template_directory = File.join(directory, "real-template")
   FileUtils.mv(template_directory, real_template_directory)
