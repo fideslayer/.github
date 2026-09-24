@@ -314,7 +314,7 @@ FORM_FILES.each do |path|
 
         errors << "#{item['id'].inspect} #{type} #{key} must be a string" unless attributes[key].is_a?(String)
       end
-      if type == "textarea" && attributes["render"].is_a?(String) && attributes["render"].strip.empty?
+      if type == "textarea" && attributes.key?("render") && !visible_string?(attributes["render"])
         errors << "#{item['id'].inspect} textarea render must be a non-empty string"
       end
     end
