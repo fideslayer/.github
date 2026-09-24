@@ -19,6 +19,14 @@ end
 
 puts "validator help flags: accepted"
 
+%w[--help -h].each do |argument|
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, argument, "unexpected")
+  abort "validator help #{argument} with extra argument: expected failure" if status.success?
+  abort "validator help #{argument} with extra argument: missing usage\n#{output}" unless output == "Usage: ruby scripts/validate_issue_forms.rb\n"
+end
+
+puts "validator help flags with extra arguments: rejected"
+
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
