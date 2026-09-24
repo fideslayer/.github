@@ -611,6 +611,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
     form_path,
     File.read(form_path).sub(
       "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - \"\\u200B\""
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "invisible dropdown option: validator accepted an invalid choice" if status.success?
+  expected_error = "dropdown options must be a non-empty array of distinct non-empty strings"
+  abort "invisible dropdown option: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "invisible dropdown option: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
       "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n        - stable"
     )
   )
@@ -819,6 +838,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "checkbox options: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: checkboxes\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - label: \"\\u200B\""
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "invisible checkbox option: validator accepted an invalid choice" if status.success?
+  expected_error = "checkbox options must be a non-empty array of mappings with distinct non-empty labels"
+  abort "invisible checkbox option: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "invisible checkbox option: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
