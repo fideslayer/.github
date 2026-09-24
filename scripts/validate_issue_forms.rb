@@ -160,7 +160,7 @@ end
 
 
 def visible_string?(value)
-  value.is_a?(String) && !value.delete(INVISIBLE_TEXT_CHARACTERS).strip.empty?
+  value.is_a?(String) && !value.delete(INVISIBLE_TEXT_CHARACTERS).match?(/\A[[:space:]]*\z/)
 end
 
 
