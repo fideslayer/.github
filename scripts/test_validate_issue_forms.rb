@@ -119,6 +119,7 @@ CASES = {
   "whitespace form title" => ['title: "[Bug]: "', "title: '   '", "missing"],
   "zero-width form title" => ['title: "[Bug]: "', "title: \"\\uFEFF\"", "missing"],
   "whitespace form label" => ["  - bug", "  - '   '", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
+  "non-breaking-space form label" => ["  - bug", "  - \"\\u00A0\"", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "zero-width form label" => ["  - bug", "  - \"\\u200B\\u200C\\u200D\\u2060\\uFEFF\"", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "bidirectional form label" => ["  - bug", "  - \"\\u200E\\u2066\\u202A\"", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "zero-width duplicate form label" => ["  - bug", "  - bug\n  - \"b\\u200Bug\"", "labels must contain distinct non-empty strings"],
