@@ -11,6 +11,25 @@ VALIDATOR_PATH = File.join(REPOSITORY_ROOT, "scripts", "validate_issue_forms.rb"
 FORM_PATH = File.join(".github", "ISSUE_TEMPLATE", "bug_report.yml").freeze
 CONFIG_PATH = File.join(".github", "ISSUE_TEMPLATE", "config.yml").freeze
 
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  yaml_form_path = form_path.sub(/\.yml\z/, ".yaml")
+  FileUtils.mv(form_path, yaml_form_path)
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "YAML extension: validator rejected a valid form\n#{output}" unless status.success?
+  abort "YAML extension: validator skipped the form\n#{output}" unless output.include?("#{yaml_form_path}: valid")
+
+  File.write(yaml_form_path, File.read(yaml_form_path).sub("id: expected", "id: repository"))
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "YAML extension: validator accepted duplicate ids" if status.success?
+  abort "YAML extension: missing form path\n#{output}" unless output.include?(yaml_form_path)
+  abort "YAML extension: missing duplicate-id error\n#{output}" unless output.include?("contains duplicate ids: repository")
+end
+
+puts "YAML extension: valid form accepted and invalid form rejected"
+
 %w[--help -h].each do |argument|
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, argument)
   abort "validator help #{argument}: expected success\n#{output}" unless status.success?
