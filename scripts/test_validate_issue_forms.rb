@@ -427,18 +427,22 @@ end
 
 puts "multiple YAML documents: rejected"
 
-Dir.mktmpdir("validate-issue-forms") do |directory|
-  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
-  config_path = File.join(directory, CONFIG_PATH)
-  File.write(config_path, "")
+[CONFIG_PATH, FORM_PATH].each do |relative_path|
+  { "empty" => "", "comment-only" => "# No YAML document\n\n" }.each do |description, contents|
+    name = "#{description} YAML #{File.basename(relative_path)}"
+    Dir.mktmpdir("validate-issue-forms") do |directory|
+      FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+      File.write(File.join(directory, relative_path), contents)
 
-  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
-  abort "empty YAML document: validator accepted an empty issue template configuration" if status.success?
-  expected_error = "config.yml: must contain exactly one YAML document"
-  abort "empty YAML document: missing expected error\n#{output}" unless output.include?(expected_error)
+      output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+      abort "#{name}: validator accepted a file without a YAML document" if status.success?
+      expected_error = "#{File.basename(relative_path)}: must contain exactly one YAML document"
+      abort "#{name}: missing expected error\n#{output}" unless output.include?(expected_error)
+    end
+
+    puts "#{name}: rejected"
+  end
 end
-
-puts "empty YAML document: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
