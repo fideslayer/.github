@@ -1460,8 +1460,12 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
   abort "YAML alias: validator accepted an invalid issue template configuration" if status.success?
-  expected_error = "config.yml: invalid YAML: Unknown alias: links"
-  abort "YAML alias: missing expected error\n#{output}" unless output.include?(expected_error)
+  # Psych 3 (Ruby 3.0 and older) reports "Unknown alias"; Psych 4+ reports "Alias parsing was not enabled".
+  expected_errors = [
+    "config.yml: invalid YAML: Unknown alias: links",
+    "config.yml: invalid YAML: Alias parsing was not enabled",
+  ]
+  abort "YAML alias: missing expected error\n#{output}" unless expected_errors.any? { |error| output.include?(error) }
 end
 
 puts "YAML alias: rejected"
