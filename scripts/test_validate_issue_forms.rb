@@ -19,6 +19,14 @@ end
 
 puts "validator help flags: accepted"
 
+%w[--help -h].each do |argument|
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, argument, "unexpected")
+  abort "validator help #{argument} with extra argument: expected failure" if status.success?
+  abort "validator help #{argument} with extra argument: missing usage\n#{output}" unless output == "Usage: ruby scripts/validate_issue_forms.rb\n"
+end
+
+puts "validator help flags with extra arguments: rejected"
+
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
@@ -119,6 +127,7 @@ CASES = {
   "whitespace form title" => ['title: "[Bug]: "', "title: '   '", "missing"],
   "zero-width form title" => ['title: "[Bug]: "', "title: \"\\uFEFF\"", "missing"],
   "whitespace form label" => ["  - bug", "  - '   '", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
+  "non-breaking-space form label" => ["  - bug", "  - \"\\u00A0\"", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "zero-width form label" => ["  - bug", "  - \"\\u200B\\u200C\\u200D\\u2060\\uFEFF\"", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "bidirectional form label" => ["  - bug", "  - \"\\u200E\\u2066\\u202A\"", "labels must be an array of non-empty strings or a non-empty comma-delimited string"],
   "zero-width duplicate form label" => ["  - bug", "  - bug\n  - \"b\\u200Bug\"", "labels must contain distinct non-empty strings"],
@@ -620,6 +629,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
     form_path,
     File.read(form_path).sub(
       "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - \"\\u200B\""
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "invisible dropdown option: validator accepted an invalid choice" if status.success?
+  expected_error = "dropdown options must be a non-empty array of distinct non-empty strings"
+  abort "invisible dropdown option: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "invisible dropdown option: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
       "type: dropdown\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - stable\n        - stable"
     )
   )
@@ -828,6 +856,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "checkbox options: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "type: textarea\n    id: expected\n    attributes:\n      label: Expected behavior",
+      "type: checkboxes\n    id: expected\n    attributes:\n      label: Expected behavior\n      options:\n        - label: \"\\u200B\""
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "invisible checkbox option: validator accepted an invalid choice" if status.success?
+  expected_error = "checkbox options must be a non-empty array of mappings with distinct non-empty labels"
+  abort "invisible checkbox option: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "invisible checkbox option: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
@@ -1423,8 +1470,12 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
   abort "YAML alias: validator accepted an invalid issue template configuration" if status.success?
-  expected_error = "config.yml: invalid YAML: Unknown alias: links"
-  abort "YAML alias: missing expected error\n#{output}" unless output.include?(expected_error)
+  # Psych 3 (Ruby 3.0 and older) reports "Unknown alias"; Psych 4+ reports "Alias parsing was not enabled".
+  expected_errors = [
+    "config.yml: invalid YAML: Unknown alias: links",
+    "config.yml: invalid YAML: Alias parsing was not enabled",
+  ]
+  abort "YAML alias: missing expected error\n#{output}" unless expected_errors.any? { |error| output.include?(error) }
 end
 
 puts "YAML alias: rejected"
@@ -1722,6 +1773,25 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "empty textarea render: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.write(
+    form_path,
+    File.read(form_path).sub(
+      "label: Expected behavior",
+      "label: Expected behavior\n      render: \"\\u200B\\u2060\""
+    )
+  )
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "invisible textarea render: validator accepted an unusable rendering mode" if status.success?
+  expected_error = "textarea render must be a non-empty string"
+  abort "invisible textarea render: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "invisible textarea render: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
