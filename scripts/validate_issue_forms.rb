@@ -54,6 +54,8 @@ def find_symlink_within(directory)
     return nested_symlink if nested_symlink
   end
   nil
+rescue Errno::EACCES
+  abort "#{directory}: permission denied"
 end
 
 abort "#{GITHUB_DIRECTORY}: symbolic links are not allowed" if File.symlink?(GITHUB_DIRECTORY)
@@ -160,7 +162,7 @@ end
 
 
 def visible_string?(value)
-  value.is_a?(String) && !value.delete(INVISIBLE_TEXT_CHARACTERS).strip.empty?
+  value.is_a?(String) && !value.delete(INVISIBLE_TEXT_CHARACTERS).match?(/\A[[:space:]]*\z/)
 end
 
 
@@ -314,13 +316,13 @@ FORM_FILES.each do |path|
 
         errors << "#{item['id'].inspect} #{type} #{key} must be a string" unless attributes[key].is_a?(String)
       end
-      if type == "textarea" && attributes["render"].is_a?(String) && attributes["render"].strip.empty?
+      if type == "textarea" && attributes.key?("render") && !visible_string?(attributes["render"])
         errors << "#{item['id'].inspect} textarea render must be a non-empty string"
       end
     end
     if type == "markdown"
       value = attributes.is_a?(Hash) ? attributes["value"] : nil
-      errors << "markdown entry value must be a non-empty string" unless value.is_a?(String) && !value.strip.empty?
+      errors << "markdown entry value must be a non-empty string" unless visible_string?(value)
       errors << "markdown entries must not define ids" if item.key?("id")
       errors << "markdown entries must not define validations" if item.key?("validations")
       next
@@ -338,7 +340,7 @@ FORM_FILES.each do |path|
       attributes = item["attributes"]
       options = attributes.is_a?(Hash) ? attributes["options"] : nil
       valid_options = options.is_a?(Array) && options.any? &&
-        options.all? { |option| option.is_a?(String) && !option.strip.empty? } &&
+        options.all? { |option| visible_string?(option) } &&
         options.map { |option| normalized_visible_text(option) }.uniq.length == options.length
       errors << "#{id.inspect} dropdown options must be a non-empty array of distinct non-empty strings" unless valid_options
 
@@ -356,7 +358,7 @@ FORM_FILES.each do |path|
       options = attributes.is_a?(Hash) ? attributes["options"] : nil
       option_labels = options.select { |option| option.is_a?(Hash) }.map { |option| option["label"] } if options.is_a?(Array)
       valid_options = options.is_a?(Array) && options.any? &&
-        options.all? { |option| option.is_a?(Hash) && option["label"].is_a?(String) && !option["label"].strip.empty? } &&
+        options.all? { |option| option.is_a?(Hash) && visible_string?(option["label"]) } &&
         option_labels.map { |label| normalized_visible_text(label) }.uniq.length == option_labels.length
       errors << "#{id.inspect} checkbox options must be a non-empty array of mappings with distinct non-empty labels" unless valid_options
       if options.is_a?(Array)
