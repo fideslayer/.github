@@ -21,11 +21,11 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nixos]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Validate issue forms
-        run: ruby scripts/validate_issue_forms.rb
+        run: nix-shell -p ruby --run "ruby scripts/validate_issue_forms.rb"
       - name: Test issue form validation
-        run: ruby scripts/test_validate_issue_forms.rb
+        run: nix-shell -p ruby --run "ruby scripts/test_validate_issue_forms.rb"
