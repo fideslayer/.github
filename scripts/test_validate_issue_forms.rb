@@ -1523,6 +1523,22 @@ puts "duplicate form ids: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
+  original = File.read(form_path)
+  modified = original.sub("id: actual", "id: repository")
+  abort "non-adjacent duplicate form ids: fixture anchor missing" if modified == original
+  File.write(form_path, modified)
+
+  output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+  abort "non-adjacent duplicate form ids: validator accepted duplicate ids" if status.success?
+  expected_error = "contains duplicate ids: repository"
+  abort "non-adjacent duplicate form ids: missing expected error\n#{output}" unless output.include?(expected_error)
+end
+
+puts "non-adjacent duplicate form ids: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
   File.write(form_path, File.read(form_path).sub("id: repository", "id: first name"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
