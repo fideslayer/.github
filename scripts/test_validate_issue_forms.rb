@@ -38,6 +38,21 @@ end
 
 puts "validator help flags: accepted"
 
+Dir.mktmpdir("validate-issue-forms-help") do |directory|
+  scripts_directory = File.join(directory, "scripts")
+  FileUtils.mkdir_p(scripts_directory)
+  validator_path = File.join(scripts_directory, "validate_issue_forms.rb")
+  FileUtils.cp(VALIDATOR_PATH, validator_path)
+
+  %w[--help -h].each do |argument|
+    output, status = Open3.capture2e("ruby", validator_path, argument, chdir: directory)
+    abort "validator help #{argument} without templates: expected success\n#{output}" unless status.success?
+    abort "validator help #{argument} without templates: missing usage\n#{output}" unless output == "Usage: ruby scripts/validate_issue_forms.rb\n"
+  end
+end
+
+puts "validator help flags without templates: accepted"
+
 %w[--help -h].each do |argument|
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, argument, "unexpected")
   abort "validator help #{argument} with extra argument: expected failure" if status.success?
