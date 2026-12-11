@@ -19,7 +19,8 @@ repository_root = if File.directory?(File.join(Dir.pwd, ".github", "ISSUE_TEMPLA
                   else
                     File.expand_path("..", __dir__)
                   end
-TEMPLATE_DIRECTORY = File.join(repository_root, ".github", "ISSUE_TEMPLATE").freeze
+GITHUB_DIRECTORY = File.join(repository_root, ".github").freeze
+TEMPLATE_DIRECTORY = File.join(GITHUB_DIRECTORY, "ISSUE_TEMPLATE").freeze
 CONFIG_PATH = File.join(TEMPLATE_DIRECTORY, "config.yml").freeze
 FORM_FILES = Dir[File.join(TEMPLATE_DIRECTORY, "*.{yml,yaml}")].reject do |path|
   File.basename(path) == "config.yml"
@@ -41,6 +42,7 @@ TEXT_ATTRIBUTE_KEYS = {
   "input" => %w[label description placeholder value],
   "textarea" => %w[label description placeholder value render]
 }.freeze
+INVISIBLE_TEXT_CHARACTERS = "\u061C\u200B\u200C\u200D\u200E\u200F\u202A\u202B\u202C\u202D\u202E\u2060\u2066\u2067\u2068\u2069\uFEFF".freeze
 
 def find_symlink_within(directory)
   Dir.children(directory).sort.each do |entry|
@@ -52,16 +54,20 @@ def find_symlink_within(directory)
     return nested_symlink if nested_symlink
   end
   nil
+rescue Errno::EACCES
+  abort "#{directory}: permission denied"
 end
 
+abort "#{GITHUB_DIRECTORY}: symbolic links are not allowed" if File.symlink?(GITHUB_DIRECTORY)
 abort "#{TEMPLATE_DIRECTORY}: symbolic links are not allowed" if File.symlink?(TEMPLATE_DIRECTORY)
 abort "#{TEMPLATE_DIRECTORY}: missing issue template directory" unless File.directory?(TEMPLATE_DIRECTORY)
 symlinked_template_path = find_symlink_within(TEMPLATE_DIRECTORY)
 abort "#{symlinked_template_path}: symbolic links are not allowed" if symlinked_template_path
 
 abort "No issue forms found." if FORM_FILES.empty?
-abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.file?(CONFIG_PATH)
+abort "#{CONFIG_PATH}: missing required issue template configuration" unless File.exist?(CONFIG_PATH) || File.symlink?(CONFIG_PATH)
 abort "#{CONFIG_PATH}: symbolic links are not allowed" if File.symlink?(CONFIG_PATH)
+abort "#{CONFIG_PATH}: must be a regular file" unless File.file?(CONFIG_PATH)
 
 
 def duplicate_mapping_keys(node)
@@ -87,6 +93,8 @@ def load_yaml(path)
   YAML.safe_load(contents, permitted_classes: [], aliases: false)
 rescue Psych::Exception => error
   abort "#{path}: invalid YAML: #{error.message}"
+rescue Errno::EACCES
+  abort "#{path}: permission denied"
 end
 
 
@@ -113,7 +121,7 @@ def remove_dot_segments(path)
     when "."
       next
     when ".."
-      segments.pop unless segments.empty?
+      segments.pop unless segments.empty? || segments == [""]
     else
       segments << segment
     end
@@ -154,6 +162,16 @@ def valid_contact_link_host?(host)
 end
 
 
+def visible_string?(value)
+  value.is_a?(String) && !value.delete(INVISIBLE_TEXT_CHARACTERS).match?(/\A[[:space:]]*\z/)
+end
+
+
+def normalized_visible_text(value)
+  value.delete(INVISIBLE_TEXT_CHARACTERS).strip.downcase
+end
+
+
 config = load_yaml(CONFIG_PATH)
 abort "#{CONFIG_PATH}: must contain a YAML mapping" unless config.is_a?(Hash)
 
@@ -177,11 +195,12 @@ if contact_links.is_a?(Array)
     unless unknown_link_keys.empty?
       config_errors << "contact_links[#{index}] contains unknown keys: #{unknown_link_keys.join(', ')}"
     end
-    %w[name url about].each do |field|
-      config_errors << "contact_links[#{index}].#{field} must be a non-empty string" unless link[field].is_a?(String) && !link[field].strip.empty?
+    %w[name about].each do |field|
+      config_errors << "contact_links[#{index}].#{field} must be a non-empty string" unless visible_string?(link[field])
     end
+    config_errors << "contact_links[#{index}].url must be a non-empty string" unless link["url"].is_a?(String) && !link["url"].strip.empty?
 
-    contact_link_names << link["name"] if link["name"].is_a?(String) && !link["name"].strip.empty?
+    contact_link_names << link["name"] if visible_string?(link["name"])
 
     next unless link["url"].is_a?(String) && !link["url"].strip.empty?
 
@@ -206,7 +225,7 @@ end
 contact_link_url_counts = contact_link_urls.each_with_object(Hash.new(0)) do |url, counts|
   counts[url] += 1
 end
-duplicate_contact_link_names = contact_link_names.group_by { |name| name.strip.downcase }.values.map do |names|
+duplicate_contact_link_names = contact_link_names.group_by { |name| normalized_visible_text(name) }.values.map do |names|
   names.first if names.length > 1
 end.compact
 unless duplicate_contact_link_names.empty?
@@ -223,6 +242,7 @@ puts "#{CONFIG_PATH}: valid"
 form_names = []
 FORM_FILES.each do |path|
   abort "#{path}: symbolic links are not allowed" if File.symlink?(path)
+  abort "#{path}: must be a regular file" unless File.file?(path)
 
   form = load_yaml(path)
   errors = []
@@ -232,14 +252,14 @@ FORM_FILES.each do |path|
   unknown_form_keys = form.keys - FORM_KEYS
   errors << "contains unknown keys: #{unknown_form_keys.join(', ')}" unless unknown_form_keys.empty?
   %w[name description title].each do |field|
-    errors << "missing #{field.inspect}" unless form[field].is_a?(String) && !form[field].strip.empty?
+    errors << "missing #{field.inspect}" unless visible_string?(form[field])
   end
   if form.key?("type")
-    errors << "type must be a non-empty string" unless form["type"].is_a?(String) && !form["type"].strip.empty?
+    errors << "type must be a non-empty string" unless visible_string?(form["type"])
   end
   if form["name"].is_a?(String) && !form["name"].strip.empty?
     errors << "name must be more than 3 characters" unless form["name"].strip.length > 3
-    duplicate_name = form_names.find { |name| name.strip.casecmp?(form["name"].strip) }
+    duplicate_name = form_names.find { |name| normalized_visible_text(name) == normalized_visible_text(form["name"]) }
     errors << "contains duplicate names: #{duplicate_name}" if duplicate_name
     form_names << form["name"]
   end
@@ -247,10 +267,9 @@ FORM_FILES.each do |path|
   if form.key?("labels")
     labels = form["labels"]
     normalized_labels = labels.is_a?(String) ? labels.split(",", -1) : labels
-    valid_labels = normalized_labels.is_a?(Array) && normalized_labels.any? &&
-      normalized_labels.all? { |label| label.is_a?(String) && !label.strip.empty? }
+    valid_labels = normalized_labels.is_a?(Array) && normalized_labels.any? && normalized_labels.all? { |label| visible_string?(label) }
     errors << "labels must be an array of non-empty strings or a non-empty comma-delimited string" unless valid_labels
-    if valid_labels && normalized_labels.map { |label| label.strip.downcase }.uniq.length != normalized_labels.length
+    if valid_labels && normalized_labels.map { |label| normalized_visible_text(label) }.uniq.length != normalized_labels.length
       errors << "labels must contain distinct non-empty strings"
     end
   end
@@ -267,11 +286,11 @@ FORM_FILES.each do |path|
   end
   if form.key?("assignees")
     assignees = form["assignees"]
-    valid_assignees = assignees.is_a?(String) && !assignees.strip.empty? && assignees.split(",", -1).all? { |assignee| !assignee.strip.empty? }
-    valid_assignees ||= assignees.is_a?(Array) && assignees.any? && assignees.all? { |assignee| assignee.is_a?(String) && !assignee.strip.empty? }
+    valid_assignees = assignees.is_a?(String) && visible_string?(assignees) && assignees.split(",", -1).all? { |assignee| visible_string?(assignee) }
+    valid_assignees ||= assignees.is_a?(Array) && assignees.any? && assignees.all? { |assignee| visible_string?(assignee) }
     errors << "assignees must be an array of non-empty strings or a non-empty comma-delimited string" unless valid_assignees
     normalized_assignees = assignees.is_a?(String) ? assignees.split(",", -1) : assignees
-    if valid_assignees && normalized_assignees.map { |assignee| assignee.strip.downcase }.uniq.length != normalized_assignees.length
+    if valid_assignees && normalized_assignees.map { |assignee| normalized_visible_text(assignee) }.uniq.length != normalized_assignees.length
       errors << "assignees must contain distinct non-empty strings"
     end
   end
@@ -298,13 +317,13 @@ FORM_FILES.each do |path|
 
         errors << "#{item['id'].inspect} #{type} #{key} must be a string" unless attributes[key].is_a?(String)
       end
-      if type == "textarea" && attributes["render"].is_a?(String) && attributes["render"].strip.empty?
+      if type == "textarea" && attributes.key?("render") && !visible_string?(attributes["render"])
         errors << "#{item['id'].inspect} textarea render must be a non-empty string"
       end
     end
     if type == "markdown"
       value = attributes.is_a?(Hash) ? attributes["value"] : nil
-      errors << "markdown entry value must be a non-empty string" unless value.is_a?(String) && !value.strip.empty?
+      errors << "markdown entry value must be a non-empty string" unless visible_string?(value)
       errors << "markdown entries must not define ids" if item.key?("id")
       errors << "markdown entries must not define validations" if item.key?("validations")
       next
@@ -316,14 +335,14 @@ FORM_FILES.each do |path|
       errors << "#{id.inspect} entry id must contain only alphanumeric characters, hyphens, or underscores"
     end
     label = attributes.is_a?(Hash) ? attributes["label"] : nil
-    errors << "#{id.inspect} is missing an attribute label" unless label.is_a?(String) && !label.strip.empty?
+    errors << "#{id.inspect} is missing an attribute label" unless visible_string?(label)
 
     if type == "dropdown"
       attributes = item["attributes"]
       options = attributes.is_a?(Hash) ? attributes["options"] : nil
       valid_options = options.is_a?(Array) && options.any? &&
-        options.all? { |option| option.is_a?(String) && !option.strip.empty? } &&
-        options.map { |option| option.strip.downcase }.uniq.length == options.length
+        options.all? { |option| visible_string?(option) } &&
+        options.map { |option| normalized_visible_text(option) }.uniq.length == options.length
       errors << "#{id.inspect} dropdown options must be a non-empty array of distinct non-empty strings" unless valid_options
 
       if attributes.is_a?(Hash) && attributes.key?("default")
@@ -340,8 +359,8 @@ FORM_FILES.each do |path|
       options = attributes.is_a?(Hash) ? attributes["options"] : nil
       option_labels = options.select { |option| option.is_a?(Hash) }.map { |option| option["label"] } if options.is_a?(Array)
       valid_options = options.is_a?(Array) && options.any? &&
-        options.all? { |option| option.is_a?(Hash) && option["label"].is_a?(String) && !option["label"].strip.empty? } &&
-        option_labels.map { |label| label.strip.downcase }.uniq.length == option_labels.length
+        options.all? { |option| option.is_a?(Hash) && visible_string?(option["label"]) } &&
+        option_labels.map { |label| normalized_visible_text(label) }.uniq.length == option_labels.length
       errors << "#{id.inspect} checkbox options must be a non-empty array of mappings with distinct non-empty labels" unless valid_options
       if options.is_a?(Array)
         options.each do |option|
