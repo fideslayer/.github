@@ -996,7 +996,9 @@ CASES.each do |name, (original, replacement, expected_error)|
   Dir.mktmpdir("validate-issue-forms") do |directory|
     FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
     form_path = File.join(directory, FORM_PATH)
-    File.write(form_path, File.read(form_path).sub(original, replacement))
+    contents = File.read(form_path)
+    abort "#{name}: fixture setup failed: missing #{original.inspect} in #{FORM_PATH}" unless contents.include?(original)
+    File.write(form_path, contents.sub(original, replacement))
 
     output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
     abort "#{name}: validator accepted an invalid issue form" if status.success?
@@ -1035,7 +1037,9 @@ CONFIG_CASES.each do |name, (original, replacement, expected_error)|
   Dir.mktmpdir("validate-issue-forms") do |directory|
     FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
     config_path = File.join(directory, CONFIG_PATH)
-    File.write(config_path, File.read(config_path).sub(original, replacement))
+    contents = File.read(config_path)
+    abort "#{name}: fixture setup failed: missing #{original.inspect} in #{CONFIG_PATH}" unless contents.include?(original)
+    File.write(config_path, contents.sub(original, replacement))
 
     output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
     abort "#{name}: validator accepted an invalid issue template configuration" if status.success?
