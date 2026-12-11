@@ -207,7 +207,7 @@ if contact_links.is_a?(Array)
     begin
       url = URI.parse(link["url"])
       valid_percent_encoding = [url.path, url.query, url.fragment].compact.none? { |component| component.match?(/%(?![0-9A-Fa-f]{2})/) }
-      valid_port = url.port.between?(1, 65_535)
+      valid_port = url.port.is_a?(Integer) && url.port.between?(1, 65_535)
       host = url.host.to_s
       valid_host = valid_contact_link_host?(host)
       raw_authority = link["url"].sub(/\A[^:]+:\/\//, "").split(/[\/?#]/, 2).first
