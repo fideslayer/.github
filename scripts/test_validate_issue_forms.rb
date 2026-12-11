@@ -2541,3 +2541,21 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "non-regular issue form: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
+  form_path = File.join(directory, FORM_PATH)
+  File.chmod(0o000, form_path)
+
+  begin
+    output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
+    abort "unreadable issue form: validator accepted an unreadable form" if status.success?
+    abort "unreadable issue form: leaked a Ruby backtrace\n#{output}" if output.include?(".rb:")
+    expected_error = "bug_report.yml: permission denied"
+    abort "unreadable issue form: missing expected error\n#{output}" unless output.include?(expected_error)
+  ensure
+    File.chmod(0o644, form_path)
+  end
+end
+
+puts "unreadable issue form: rejected"
