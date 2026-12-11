@@ -2646,3 +2646,17 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
 end
 
 puts "unreadable issue form: rejected"
+
+Dir.mktmpdir("validate-issue-forms") do |directory|
+  FileUtils.mkdir_p(File.join(directory, "scripts"))
+  validator_path = File.join(directory, "scripts", "validate_issue_forms.rb")
+  FileUtils.cp(VALIDATOR_PATH, validator_path)
+
+  output, status = Open3.capture2e("ruby", validator_path, chdir: directory)
+  abort "missing issue template directory: validator accepted a missing directory" if status.success?
+  expected_error = ".github/ISSUE_TEMPLATE: missing issue template directory"
+  abort "missing issue template directory: missing expected error\n#{output}" unless output.include?(expected_error)
+  abort "missing issue template directory: validator raised an exception\n#{output}" if output.include?("Errno::ENOENT")
+end
+
+puts "missing issue template directory: rejected"
