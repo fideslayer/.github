@@ -2367,12 +2367,12 @@ Dir.mktmpdir("validate-issue-forms") do |directory|
   )
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
-  abort "percent-escape case duplicate contact link fragment: validator accepted redundant routing" if status.success?
+  abort "percent-escape case duplicate contact link plain fragment: validator accepted redundant routing" if status.success?
   expected_error = "contact_links contains duplicate URLs: https://docs.fideslayer.com/guide#%2Foverview"
-  abort "percent-escape case duplicate contact link fragment: missing expected error\n#{output}" unless output.include?(expected_error)
+  abort "percent-escape case duplicate contact link plain fragment: missing expected error\n#{output}" unless output.include?(expected_error)
 end
 
-puts "percent-escape case duplicate contact link fragment: rejected"
+puts "percent-escape case duplicate contact link plain fragment: rejected"
 
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
