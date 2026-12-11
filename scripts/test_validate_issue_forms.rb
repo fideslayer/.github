@@ -1510,7 +1510,7 @@ puts "invalid form id: rejected"
 Dir.mktmpdir("validate-issue-forms") do |directory|
   FileUtils.cp_r(File.join(REPOSITORY_ROOT, ".github"), directory)
   form_path = File.join(directory, FORM_PATH)
-  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: octocat"))
+  File.write(form_path, File.read(form_path).sub('title: "[Bug]: "', "title: \"[Bug]: \"\nassignees: octocat, hubot"))
 
   output, status = Open3.capture2e("ruby", VALIDATOR_PATH, chdir: directory)
   abort "comma-delimited assignees: validator rejected a valid issue form\n#{output}" unless status.success?
