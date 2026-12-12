@@ -11,3 +11,5 @@ issue-form template or its validator:
 ruby scripts/validate_issue_forms.rb
 ruby scripts/test_validate_issue_forms.rb
 ```
+
+After cloning, run `scripts/setup.sh` once to turn on the pre-push gate.
